@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { PALETTE } from "../theme/palette";
+import { FUENTE, PALETTE } from "../theme/palette";
 
 type Props = {
   etiqueta: string;
@@ -20,10 +20,10 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 90,
     backgroundColor: PALETTE.superficie,
-    borderRadius: 12,
+    borderRadius: 18,
     padding: 16,
     alignItems: "center",
   },
-  valor: { fontSize: 26, fontWeight: "700", color: PALETTE.acento },
-  etiqueta: { fontSize: 14, color: PALETTE.textoSuave },
+  valor: { fontSize: 26, fontFamily: FUENTE.titulo, color: PALETTE.acento },
+  etiqueta: { fontFamily: FUENTE.texto, fontSize: 14, color: PALETTE.textoSuave },
 });

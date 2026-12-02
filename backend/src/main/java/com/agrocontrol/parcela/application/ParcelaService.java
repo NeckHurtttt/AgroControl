@@ -57,8 +57,13 @@ public class ParcelaService {
 
     @Auditable(entidad = "PARCELA", accion = "ACTUALIZAR")
     @Transactional
-    public Parcela actualizar(Long id, Long predioId, String codigo, BigDecimal areaHa, EstadoParcela estado) {
+    public Parcela actualizar(Long id, Long predioId, String codigo, BigDecimal areaHa, EstadoParcela estado,
+                              Long version) {
         Parcela parcela = obtener(id);
+        // El cliente editó una copia vieja: otro usuario guardó antes
+        if (version != null && !version.equals(parcela.getVersion())) {
+            throw new ConflictoException("La parcela cambió desde que se abrió. Recargue y vuelva a intentar");
+        }
         boolean cambiaDePredio = !parcela.getPredioId().equals(predioId);
         if (cambiaDePredio) {
             Predio destino = predioRepository.buscarPorId(predioId)

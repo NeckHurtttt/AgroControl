@@ -10,6 +10,8 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "bo.edu.upsa.agrocontrol",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -22,7 +24,45 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-status-bar"
-    ]
+      "expo-status-bar",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true,
+            "buildArchs": [
+              "arm64-v8a",
+              "armeabi-v7a",
+              "x86_64"
+            ]
+          }
+        }
+      ],
+      "expo-router",
+      "expo-secure-store",
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "AgroControl usa la cámara para fotografiar incidencias del campo.",
+          "photosPermission": "AgroControl usa sus fotos para adjuntarlas a una incidencia.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "node_modules/@expo-google-fonts/outfit/700Bold/Outfit_700Bold.ttf",
+            "node_modules/@expo-google-fonts/nunito-sans/400Regular/NunitoSans_400Regular.ttf",
+            "node_modules/@expo-google-fonts/nunito-sans/700Bold/NunitoSans_700Bold.ttf"
+          ]
+        }
+      ]
+    ],
+    "scheme": "agrocontrol",
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

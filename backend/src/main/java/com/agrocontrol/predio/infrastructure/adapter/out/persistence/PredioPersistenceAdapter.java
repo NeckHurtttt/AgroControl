@@ -19,7 +19,7 @@ public class PredioPersistenceAdapter implements PredioRepository {
 
     @Override
     public Predio guardar(Predio predio) {
-        return PredioPersistenceMapper.toDomain(jpaRepository.save(PredioPersistenceMapper.toEntity(predio)));
+        return PredioPersistenceMapper.toDomain(jpaRepository.saveAndFlush(PredioPersistenceMapper.toEntity(predio)));
     }
 
     @Override

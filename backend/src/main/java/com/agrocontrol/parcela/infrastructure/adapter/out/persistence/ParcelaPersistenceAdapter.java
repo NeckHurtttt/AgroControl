@@ -19,7 +19,7 @@ public class ParcelaPersistenceAdapter implements ParcelaRepository {
 
     @Override
     public Parcela guardar(Parcela parcela) {
-        return ParcelaPersistenceMapper.toDomain(jpaRepository.save(ParcelaPersistenceMapper.toEntity(parcela)));
+        return ParcelaPersistenceMapper.toDomain(jpaRepository.saveAndFlush(ParcelaPersistenceMapper.toEntity(parcela)));
     }
 
     @Override

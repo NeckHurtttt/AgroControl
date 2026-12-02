@@ -5,6 +5,7 @@ export type Predio = Readonly<{
   ubicacion: string;
   areaHa: number;
   activo: boolean;
+  version?: number; // la pone el servidor; los datos locales no la usan
 }>;
 
 export type EstadoParcela = "DISPONIBLE" | "EN_PRODUCCION" | "EN_DESCANSO";
@@ -15,6 +16,7 @@ export type Parcela = Readonly<{
   codigo: string;
   areaHa: number;
   estado: EstadoParcela;
+  version?: number;
 }>;
 
 // Espejo de las entidades Cultivo y Campana del backend.

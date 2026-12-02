@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.math.BigDecimal;
 
@@ -30,15 +31,21 @@ public class PredioJpaEntity {
     @Column(name = "activo", nullable = false)
     private boolean activo;
 
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
+
     protected PredioJpaEntity() {
     }
 
-    public PredioJpaEntity(Long id, String nombre, String ubicacion, BigDecimal areaHa, boolean activo) {
+    public PredioJpaEntity(Long id, String nombre, String ubicacion, BigDecimal areaHa, boolean activo,
+                           Long version) {
         this.id = id;
         this.nombre = nombre;
         this.ubicacion = ubicacion;
         this.areaHa = areaHa;
         this.activo = activo;
+        this.version = version;
     }
 
     public Long getId() { return id; }
@@ -46,4 +53,5 @@ public class PredioJpaEntity {
     public String getUbicacion() { return ubicacion; }
     public BigDecimal getAreaHa() { return areaHa; }
     public boolean isActivo() { return activo; }
+    public Long getVersion() { return version; }
 }

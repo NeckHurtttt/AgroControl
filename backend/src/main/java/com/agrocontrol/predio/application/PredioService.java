@@ -44,8 +44,12 @@ public class PredioService {
 
     @Auditable(entidad = "PREDIO", accion = "ACTUALIZAR")
     @Transactional
-    public Predio actualizar(Long id, String nombre, String ubicacion, BigDecimal areaHa, boolean activo) {
+    public Predio actualizar(Long id, String nombre, String ubicacion, BigDecimal areaHa, boolean activo, Long version) {
         Predio predio = obtener(id);
+        // El cliente editó una copia vieja: otro usuario guardó antes
+        if (version != null && !version.equals(predio.getVersion())) {
+            throw new ConflictoException("El predio cambió desde que se abrió. Recargue y vuelva a intentar");
+        }
         predio.renombrar(nombre.trim());
         predio.actualizarUbicacion(ubicacion);
         predio.actualizarArea(areaHa);

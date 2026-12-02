@@ -9,18 +9,21 @@ public class Parcela {
     private String codigo;
     private BigDecimal areaHa;
     private EstadoParcela estado;
+    private Long version; // null hasta guardarse; sube en cada UPDATE (control de concurrencia)
 
     private Parcela() {
     }
 
     // Rehidrata un registro ya guardado (lo usa el mapper de persistencia): no repite las validaciones de alta.
-    public static Parcela reconstruir(Long id, Long predioId, String codigo, BigDecimal areaHa, EstadoParcela estado) {
+    public static Parcela reconstruir(Long id, Long predioId, String codigo, BigDecimal areaHa, EstadoParcela estado,
+                                     Long version) {
         Parcela p = new Parcela();
         p.id = id;
         p.predioId = predioId;
         p.codigo = codigo;
         p.areaHa = areaHa;
         p.estado = estado;
+        p.version = version;
         return p;
     }
 
@@ -74,4 +77,5 @@ public class Parcela {
     public String getCodigo() { return codigo; }
     public BigDecimal getAreaHa() { return areaHa; }
     public EstadoParcela getEstado() { return estado; }
+    public Long getVersion() { return version; }
 }

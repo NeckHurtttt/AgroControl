@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { EstadoParcela, Parcela } from "../models/agro";
-import { PALETTE } from "../theme/palette";
+import { FUENTE, PALETTE } from "../theme/palette";
 import { ESTADO_VISUAL } from "../theme/estados";
 
 type Props = {
@@ -45,9 +45,9 @@ export function ResumenCampo({ parcelas }: Props) {
 
 const styles = StyleSheet.create({
   tarjeta: { backgroundColor: PALETTE.superficie, borderRadius: 12, padding: 16, gap: 8 },
-  titulo: { fontSize: 16, fontWeight: "700", color: PALETTE.texto },
+  titulo: { fontSize: 16, fontFamily: FUENTE.titulo, color: PALETTE.texto },
   barra: { flexDirection: "row", height: 16, borderRadius: 8, overflow: "hidden", gap: 2 },
   leyenda: { flexDirection: "row", alignItems: "center", gap: 8 },
-  leyendaTexto: { flex: 1, fontSize: 14, color: PALETTE.texto },
-  leyendaValor: { fontSize: 14, fontWeight: "600", color: PALETTE.textoSuave },
+  leyendaTexto: { flex: 1, fontFamily: FUENTE.texto, fontSize: 14, color: PALETTE.texto },
+  leyendaValor: { fontSize: 14, fontFamily: FUENTE.fuerte, color: PALETTE.textoSuave },
 });

@@ -19,7 +19,10 @@ public record PredioRequest(
         @Digits(integer = 8, fraction = 2, message = "El área admite 8 enteros y 2 decimales.")
         BigDecimal areaHa,
 
-        Boolean activo
+        Boolean activo,
+
+        // Opcional: la versión que el cliente leyó; si ya cambió, el PUT responde 409
+        Long version
 ) {
     public boolean activoONulo() {
         return activo == null || activo;

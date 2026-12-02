@@ -9,7 +9,8 @@ public record PredioResponse(
         String nombre,
         String ubicacion,
         BigDecimal areaHa,
-        boolean activo
+        boolean activo,
+        Long version
 ) {
     public static PredioResponse desde(Predio predio) {
         return new PredioResponse(
@@ -17,7 +18,8 @@ public record PredioResponse(
                 predio.getNombre(),
                 predio.getUbicacion(),
                 predio.getAreaHa(),
-                predio.isActivo()
+                predio.isActivo(),
+                predio.getVersion()
         );
     }
 }

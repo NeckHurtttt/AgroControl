@@ -51,7 +51,8 @@ public class ParcelaController {
     public ParcelaResponse actualizar(@PathVariable Long id, @Valid @RequestBody ActualizarParcelaRequest request) {
         return ParcelaResponse.desde(service.actualizar(
                 id, request.predioId(), request.codigo(), request.areaHa(),
-                request.estado() == null ? null : EstadoParcela.valueOf(request.estado())));
+                request.estado() == null ? null : EstadoParcela.valueOf(request.estado()),
+                request.version()));
     }
 
     @DeleteMapping("/{id}")

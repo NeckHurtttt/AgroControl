@@ -1,0 +1,39 @@
+import { Redirect, Stack } from "expo-router";
+import { ActivityIndicator } from "react-native";
+import { useAuth } from "../../state/AuthContext";
+import { FUENTE, PALETTE } from "../../theme/palette";
+
+// Sin sesión no se monta ninguna pantalla de esta carpeta, tampoco con Atrás.
+// Es protección VISUAL: la real la hace Spring Security en cada endpoint.
+export default function RemotoLayout() {
+  const { sesion, cargando } = useAuth();
+  if (cargando) return <ActivityIndicator style={{ flex: 1 }} color={PALETTE.acento} />;
+  if (!sesion) return <Redirect href="/login" />;
+  return (
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: PALETTE.oscuro },
+        headerTintColor: PALETTE.superficie,
+        headerTitleStyle: { fontFamily: FUENTE.titulo },
+        contentStyle: { backgroundColor: PALETTE.fondo },
+      }}
+    >
+      <Stack.Screen name="index" options={{ title: "Sistema real" }} />
+      <Stack.Screen name="campo/index" options={{ title: "Estado del campo" }} />
+      <Stack.Screen name="campo/[id]" options={{ title: "Ficha del predio" }} />
+      <Stack.Screen name="predios/index" options={{ title: "Predios" }} />
+      <Stack.Screen name="predios/nuevo" options={{ title: "Nuevo predio" }} />
+      <Stack.Screen name="predios/[id]" options={{ title: "Predio" }} />
+      <Stack.Screen name="predios/editar/[id]" options={{ title: "Editar predio" }} />
+      <Stack.Screen name="parcelas/index" options={{ title: "Parcelas" }} />
+      <Stack.Screen name="parcelas/nuevo" options={{ title: "Nueva parcela" }} />
+      <Stack.Screen name="parcelas/[id]" options={{ title: "Parcela" }} />
+      <Stack.Screen name="parcelas/editar/[id]" options={{ title: "Editar parcela" }} />
+      <Stack.Screen name="offline/index" options={{ title: "Sin conexión" }} />
+      <Stack.Screen name="offline/[id]" options={{ title: "Editar sin conexión" }} />
+      <Stack.Screen name="incidencias/index" options={{ title: "Incidencias" }} />
+      <Stack.Screen name="incidencias/nueva" options={{ title: "Nueva incidencia" }} />
+      <Stack.Screen name="incidencias/[id]" options={{ title: "Fotos de la incidencia" }} />
+    </Stack>
+  );
+}

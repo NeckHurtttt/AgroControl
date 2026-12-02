@@ -24,6 +24,9 @@ public record ActualizarParcelaRequest(
 
         @Pattern(regexp = "^(DISPONIBLE|EN_PRODUCCION|EN_DESCANSO)$",
                 message = "El estado debe ser DISPONIBLE, EN_PRODUCCION o EN_DESCANSO.")
-        String estado
+        String estado,
+
+        // Opcional: la versión que el cliente leyó; si ya cambió, el PUT responde 409
+        Long version
 ) {
 }

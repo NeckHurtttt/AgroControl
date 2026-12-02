@@ -1,3 +1,4 @@
+import { FUENTE } from "../theme/palette";
 import { StyleSheet, Text, View } from "react-native";
 import { visualParcela } from "../theme/estados";
 
@@ -24,5 +25,5 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 6,
   },
-  texto: { fontSize: 12, fontWeight: "700" },
+  texto: { fontSize: 12, fontFamily: FUENTE.fuerte },
 });

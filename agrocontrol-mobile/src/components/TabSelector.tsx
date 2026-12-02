@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Seccion } from "../models/agro";
-import { PALETTE } from "../theme/palette";
+import { FUENTE, PALETTE } from "../theme/palette";
 
 type Props = {
   seccion: Seccion;
@@ -44,6 +44,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   botonActivo: { backgroundColor: PALETTE.acento },
-  texto: { fontSize: 16, fontWeight: "600", color: PALETTE.acento },
+  texto: { fontSize: 16, fontFamily: FUENTE.fuerte, color: PALETTE.acento },
   textoActivo: { color: PALETTE.superficie },
 });

@@ -13,7 +13,7 @@ import { StyleSheet, Text, View } from "react-native";
 import type { EstadoIncidencia, EstadoLabor, Parcela } from "../models/agro";
 import type { DetalleParcela } from "../logic/detalleParcela";
 import { esAtrasada, formatearFechaIso } from "../logic/siembra";
-import { PALETTE } from "../theme/palette";
+import { FUENTE, PALETTE } from "../theme/palette";
 import { visualParcela } from "../theme/estados";
 import { CampanaProgreso } from "./CampanaProgreso";
 import { EstadoChip } from "./EstadoChip";
@@ -172,22 +172,22 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   cabecera: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  codigo: { fontSize: 18, fontWeight: "700", color: PALETTE.texto },
-  id: { fontSize: 13, fontWeight: "400", color: PALETTE.textoSuave },
-  detalle: { fontSize: 14, color: PALETTE.textoSuave },
-  alerta: { flex: 1, fontSize: 14, fontWeight: "600", color: PALETTE.inactivo },
+  codigo: { fontSize: 18, fontFamily: FUENTE.titulo, color: PALETTE.texto },
+  id: { fontSize: 13, fontFamily: FUENTE.texto, color: PALETTE.textoSuave },
+  detalle: { fontFamily: FUENTE.texto, fontSize: 14, color: PALETTE.textoSuave },
+  alerta: { flex: 1, fontSize: 14, fontFamily: FUENTE.fuerte, color: PALETTE.inactivo },
   seccion: {
     fontSize: 13,
-    fontWeight: "700",
+    fontFamily: FUENTE.fuerte,
     color: PALETTE.acento,
     textTransform: "uppercase",
     letterSpacing: 0.5,
     marginTop: 8,
   },
-  vacio: { fontSize: 14, color: PALETTE.textoSuave, fontStyle: "italic" },
-  proxima: { fontSize: 14, fontWeight: "600", color: PALETTE.texto },
+  vacio: { fontFamily: FUENTE.texto, fontSize: 14, color: PALETTE.textoSuave, fontStyle: "italic" },
+  proxima: { fontSize: 14, fontFamily: FUENTE.fuerte, color: PALETTE.texto },
   fila: { flexDirection: "row", alignItems: "center", gap: 8 },
-  filaTexto: { flex: 1, fontSize: 14, color: PALETTE.texto },
-  filaFecha: { fontSize: 12, color: PALETTE.textoSuave, textAlign: "right" },
+  filaTexto: { flex: 1, fontFamily: FUENTE.texto, fontSize: 14, color: PALETTE.texto },
+  filaFecha: { fontFamily: FUENTE.texto, fontSize: 12, color: PALETTE.textoSuave, textAlign: "right" },
   resuelta: { color: PALETTE.textoSuave, textDecorationLine: "line-through" },
 });

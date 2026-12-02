@@ -95,7 +95,7 @@ class ParcelaControllerTest {
 
     @Test
     void moverAPredioInactivoDevuelve409() throws Exception {
-        when(service.actualizar(eq(10L), eq(2L), eq("P-01"), any(), any()))
+        when(service.actualizar(eq(10L), eq(2L), eq("P-01"), any(), any(), any()))
                 .thenThrow(new ConflictoException("predio inactivo"));
 
         mockMvc.perform(put("/api/parcelas/10").with(como("ADMINISTRADOR")).contentType(MediaType.APPLICATION_JSON)

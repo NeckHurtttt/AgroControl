@@ -265,7 +265,7 @@ java -jar target/AgroControl-1.0-SNAPSHOT.jar   # web en http://localhost:8080, 
 El perfil descarga su propio Node en `backend/target/` (no hace falta tenerlo instalado) y construye con `npm run build:jar`, que usa `frontend/.env.jar` (`VITE_API_URL=/api`). Las rutas de React (`/predios`, `/parcelas`...) las resuelve `SpaConfig`, que responde `index.html`. Para desarrollar se siguen usando `./mvnw spring-boot:run` y `npm run dev` por separado. El `Dockerfile` de la raíz hace exactamente esto dentro de un contenedor (lo usan `iniciar.sh` / `iniciar.cmd`).
 
 ## 13. App móvil
-Expo + React Native + TypeScript en `agrocontrol-mobile/`, la app de las guías móviles (01 y 02, más la vista de siembras). Adapta ParkFlow360 Mobile al dominio de AgroControl (Predio → Parcela, 1:N) y por ahora usa datos de demo, sin API ni login. Detalle de cada guía en [`agrocontrol-mobile/README.md`](agrocontrol-mobile/README.md).
+Expo + React Native + TypeScript en `agrocontrol-mobile/`, la app de las guías móviles 01 a 15. Adapta ParkFlow360 Mobile al dominio de AgroControl (Predio → Parcela, 1:N): práctica local, CRUD contra la API con login JWT, modo sin conexión, fotos de incidencias y APK. Detalle de cada guía en [`agrocontrol-mobile/README.md`](agrocontrol-mobile/README.md).
 
 ```bash
 cd agrocontrol-mobile

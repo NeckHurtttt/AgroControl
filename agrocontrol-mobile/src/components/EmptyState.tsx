@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { PALETTE } from "../theme/palette";
+import { FUENTE, PALETTE } from "../theme/palette";
 
 type Props = {
   mensaje: string;
@@ -23,5 +23,5 @@ const styles = StyleSheet.create({
     padding: 20,
     alignItems: "center",
   },
-  texto: { fontSize: 15, color: PALETTE.textoSuave, textAlign: "center" },
+  texto: { fontFamily: FUENTE.texto, fontSize: 15, color: PALETTE.textoSuave, textAlign: "center" },
 });

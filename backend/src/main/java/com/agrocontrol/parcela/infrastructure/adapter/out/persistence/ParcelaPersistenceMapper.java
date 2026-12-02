@@ -9,10 +9,10 @@ public final class ParcelaPersistenceMapper {
 
     public static Parcela toDomain(ParcelaJpaEntity entity) {
         return Parcela.reconstruir(entity.getId(), entity.getPredioId(), entity.getCodigo(), entity.getAreaHa(),
-                                   entity.getEstado());
+                                   entity.getEstado(), entity.getVersion());
     }
 
     public static ParcelaJpaEntity toEntity(Parcela p) {
-        return new ParcelaJpaEntity(p.getId(), p.getPredioId(), p.getCodigo(), p.getAreaHa(), p.getEstado());
+        return new ParcelaJpaEntity(p.getId(), p.getPredioId(), p.getCodigo(), p.getAreaHa(), p.getEstado(), p.getVersion());
     }
 }

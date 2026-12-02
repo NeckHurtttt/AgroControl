@@ -10,6 +10,7 @@ import com.agrocontrol.shared.domain.RecursoNoEncontradoException;
 import com.agrocontrol.usuario.domain.exception.EmailUsuarioDuplicadoException;
 import com.agrocontrol.usuario.domain.exception.UsuarioNoEncontradoException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -70,6 +71,13 @@ public class GlobalExceptionHandler {
     public ProblemDetail integridad(DataIntegrityViolationException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "La operación viola una restricción de integridad de la base de datos");
+    }
+
+    // @Version: dos requests leyeron la misma versión y el otro guardó primero.
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ProblemDetail edicionSimultanea(OptimisticLockingFailureException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "Otro usuario cambió este registro al mismo tiempo. Recargue y vuelva a intentar");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

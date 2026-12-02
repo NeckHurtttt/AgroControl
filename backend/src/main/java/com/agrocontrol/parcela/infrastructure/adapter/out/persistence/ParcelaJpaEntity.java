@@ -10,6 +10,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import jakarta.persistence.UniqueConstraint;
 
 import java.math.BigDecimal;
@@ -40,15 +41,21 @@ public class ParcelaJpaEntity {
     @Column(name = "estado", nullable = false, length = 20)
     private EstadoParcela estado;
 
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
+
     protected ParcelaJpaEntity() {
     }
 
-    public ParcelaJpaEntity(Long id, Long predioId, String codigo, BigDecimal areaHa, EstadoParcela estado) {
+    public ParcelaJpaEntity(Long id, Long predioId, String codigo, BigDecimal areaHa, EstadoParcela estado,
+                           Long version) {
         this.id = id;
         this.predioId = predioId;
         this.codigo = codigo;
         this.areaHa = areaHa;
         this.estado = estado;
+        this.version = version;
     }
 
     public Long getId() { return id; }
@@ -56,4 +63,5 @@ public class ParcelaJpaEntity {
     public String getCodigo() { return codigo; }
     public BigDecimal getAreaHa() { return areaHa; }
     public EstadoParcela getEstado() { return estado; }
+    public Long getVersion() { return version; }
 }

@@ -85,7 +85,7 @@ class ParcelaServiceTest {
         when(parcelaRepository.existeCodigoEnPredioEnOtraParcela(2L, "P-01", 10L)).thenReturn(false);
         when(parcelaRepository.guardar(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        Parcela actualizada = service.actualizar(10L, 2L, "P-01", null, EstadoParcela.EN_DESCANSO);
+        Parcela actualizada = service.actualizar(10L, 2L, "P-01", null, EstadoParcela.EN_DESCANSO, null);
 
         assertThat(actualizada.getPredioId()).isEqualTo(2L);
         assertThat(actualizada.getEstado()).isEqualTo(EstadoParcela.EN_DESCANSO);
@@ -96,7 +96,7 @@ class ParcelaServiceTest {
         when(parcelaRepository.buscarPorId(10L)).thenReturn(Optional.of(parcelaDelPredio1()));
         when(predioRepository.buscarPorId(2L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.actualizar(10L, 2L, "P-01", null, null))
+        assertThatThrownBy(() -> service.actualizar(10L, 2L, "P-01", null, null, null))
                 .isInstanceOf(RecursoNoEncontradoException.class);
     }
 
@@ -106,7 +106,7 @@ class ParcelaServiceTest {
         when(parcelaRepository.buscarPorId(10L)).thenReturn(Optional.of(parcela));
         when(predioRepository.buscarPorId(2L)).thenReturn(Optional.of(predio(2L, false)));
 
-        assertThatThrownBy(() -> service.actualizar(10L, 2L, "P-01", null, null))
+        assertThatThrownBy(() -> service.actualizar(10L, 2L, "P-01", null, null, null))
                 .isInstanceOf(ConflictoException.class)
                 .hasMessageContaining("inactivo");
         assertThat(parcela.getPredioId()).isEqualTo(1L);
@@ -118,7 +118,7 @@ class ParcelaServiceTest {
         when(predioRepository.buscarPorId(2L)).thenReturn(Optional.of(predio(2L, true)));
         when(parcelaRepository.existeCodigoEnPredioEnOtraParcela(2L, "P-01", 10L)).thenReturn(true);
 
-        assertThatThrownBy(() -> service.actualizar(10L, 2L, "P-01", null, null))
+        assertThatThrownBy(() -> service.actualizar(10L, 2L, "P-01", null, null, null))
                 .isInstanceOf(ConflictoException.class)
                 .hasMessageContaining("predio destino");
     }
@@ -133,7 +133,7 @@ class ParcelaServiceTest {
     }
 
     private Parcela existenteEn(EstadoParcela estado) {
-        Parcela parcela = Parcela.reconstruir(10L, 1L, "P-01", null, estado);
+        Parcela parcela = Parcela.reconstruir(10L, 1L, "P-01", null, estado, 0L);
         when(parcelaRepository.buscarPorId(10L)).thenReturn(Optional.of(parcela));
         return parcela;
     }
@@ -143,7 +143,7 @@ class ParcelaServiceTest {
         existenteEn(EstadoParcela.EN_PRODUCCION);
         when(parcelaRepository.guardar(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        Parcela parcela = service.actualizar(10L, 1L, "P-02", null, EstadoParcela.EN_PRODUCCION);
+        Parcela parcela = service.actualizar(10L, 1L, "P-02", null, EstadoParcela.EN_PRODUCCION, null);
 
         assertThat(parcela.getCodigo()).isEqualTo("P-02");
         verify(campanaRepository, never()).existeEnCursoEnParcela(any());
@@ -153,7 +153,7 @@ class ParcelaServiceTest {
     void pedirEnProduccionAManoDa409() {
         existenteEn(EstadoParcela.DISPONIBLE);
 
-        assertThatThrownBy(() -> service.actualizar(10L, 1L, "P-01", null, EstadoParcela.EN_PRODUCCION))
+        assertThatThrownBy(() -> service.actualizar(10L, 1L, "P-01", null, EstadoParcela.EN_PRODUCCION, null))
                 .isInstanceOf(ConflictoException.class);
         verify(parcelaRepository, never()).guardar(any());
     }
@@ -163,7 +163,7 @@ class ParcelaServiceTest {
         existenteEn(EstadoParcela.EN_PRODUCCION);
         when(campanaRepository.existeEnCursoEnParcela(10L)).thenReturn(true);
 
-        assertThatThrownBy(() -> service.actualizar(10L, 1L, "P-01", null, EstadoParcela.EN_DESCANSO))
+        assertThatThrownBy(() -> service.actualizar(10L, 1L, "P-01", null, EstadoParcela.EN_DESCANSO, null))
                 .isInstanceOf(ConflictoException.class);
         verify(parcelaRepository, never()).guardar(any());
     }
@@ -174,7 +174,16 @@ class ParcelaServiceTest {
         when(campanaRepository.existeEnCursoEnParcela(10L)).thenReturn(false);
         when(parcelaRepository.guardar(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        assertThat(service.actualizar(10L, 1L, "P-01", null, EstadoParcela.EN_DESCANSO).getEstado())
+        assertThat(service.actualizar(10L, 1L, "P-01", null, EstadoParcela.EN_DESCANSO, null).getEstado())
                 .isEqualTo(EstadoParcela.EN_DESCANSO);
+    }
+
+    @Test
+    void rechazaEditarConUnaVersionVieja() {
+        when(parcelaRepository.buscarPorId(10L))
+                .thenReturn(Optional.of(Parcela.reconstruir(10L, 1L, "P-01", null, EstadoParcela.DISPONIBLE, 3L)));
+
+        assertThatThrownBy(() -> service.actualizar(10L, 1L, "P-02", null, null, 2L))
+                .isInstanceOf(ConflictoException.class).hasMessageContaining("cambió");
     }
 }

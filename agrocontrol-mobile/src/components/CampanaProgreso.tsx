@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import type { Campana, Cultivo } from "../models/agro";
 import { calcularAvance, esAtrasada, formatearFecha } from "../logic/siembra";
 import { ETAPA_ICONO } from "../theme/estados";
-import { PALETTE } from "../theme/palette";
+import { FUENTE, PALETTE } from "../theme/palette";
 import { BarraProgreso } from "./BarraProgreso";
 
 type Props = {
@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
   cajaPlan: { backgroundColor: PALETTE.disponibleSuave },
   cabecera: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   titulo: { flexDirection: "row", alignItems: "center", gap: 6 },
-  cultivo: { fontSize: 15, fontWeight: "700", color: PALETTE.texto },
-  etapa: { fontSize: 13, fontWeight: "600", color: PALETTE.sembrada },
-  detalle: { fontSize: 13, color: PALETTE.textoSuave },
+  cultivo: { fontSize: 15, fontFamily: FUENTE.fuerte, color: PALETTE.texto },
+  etapa: { fontSize: 13, fontFamily: FUENTE.fuerte, color: PALETTE.sembrada },
+  detalle: { fontFamily: FUENTE.texto, fontSize: 13, color: PALETTE.textoSuave },
 });

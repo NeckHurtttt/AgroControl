@@ -9,18 +9,21 @@ public class Predio {
     private String ubicacion;
     private BigDecimal areaHa;
     private boolean activo;
+    private Long version; // null hasta guardarse; sube en cada UPDATE (control de concurrencia)
 
     private Predio() {
     }
 
     // Rehidrata un registro ya guardado (lo usa el mapper de persistencia): no repite las validaciones de alta.
-    public static Predio reconstruir(Long id, String nombre, String ubicacion, BigDecimal areaHa, boolean activo) {
+    public static Predio reconstruir(Long id, String nombre, String ubicacion, BigDecimal areaHa, boolean activo,
+                                     Long version) {
         Predio p = new Predio();
         p.id = id;
         p.nombre = nombre;
         p.ubicacion = ubicacion;
         p.areaHa = areaHa;
         p.activo = activo;
+        p.version = version;
         return p;
     }
 
@@ -62,4 +65,5 @@ public class Predio {
     public String getUbicacion() { return ubicacion; }
     public BigDecimal getAreaHa() { return areaHa; }
     public boolean isActivo() { return activo; }
+    public Long getVersion() { return version; }
 }

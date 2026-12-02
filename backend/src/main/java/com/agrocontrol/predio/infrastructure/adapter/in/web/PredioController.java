@@ -47,7 +47,7 @@ public class PredioController {
     @PutMapping("/{id}")
     public PredioResponse actualizar(@PathVariable Long id, @Valid @RequestBody PredioRequest request) {
         return PredioResponse.desde(service.actualizar(
-                id, request.nombre(), request.ubicacion(), request.areaHa(), request.activoONulo()));
+                id, request.nombre(), request.ubicacion(), request.areaHa(), request.activoONulo(), request.version()));
     }
 
     @DeleteMapping("/{id}")

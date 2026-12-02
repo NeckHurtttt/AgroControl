@@ -10,7 +10,8 @@ public record ParcelaResponse(
         Long predioId,
         String codigo,
         BigDecimal areaHa,
-        EstadoParcela estado
+        EstadoParcela estado,
+        Long version
 ) {
     public static ParcelaResponse desde(Parcela parcela) {
         return new ParcelaResponse(
@@ -18,7 +19,8 @@ public record ParcelaResponse(
                 parcela.getPredioId(),
                 parcela.getCodigo(),
                 parcela.getAreaHa(),
-                parcela.getEstado()
+                parcela.getEstado(),
+                parcela.getVersion()
         );
     }
 }

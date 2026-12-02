@@ -1,20 +1,20 @@
-import { CalendarDays, Sprout } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 import { Fragment, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
 import StatsGrid from '../components/common/StatsGrid';
 import { useAuth } from '../features/auth/context/useAuth';
 import type { Rol } from '../features/auth/models/Sesion';
-import { NOMBRE_ROL, type Seccion } from '../features/auth/permisos';
+import { NOMBRE_ROL } from '../features/auth/permisos';
 import type { Catalogos } from '../features/campanas/utils/etiquetas';
 import { resumenPor } from '../features/campanas/utils/rendimiento';
 import { useCarga } from '../hooks/useCarga';
 import { campanaAbierta, laborPendiente, sinAnulados } from '../shared/utils/estados';
-import { ICONO_SECCION } from '../shared/utils/iconos';
 import { cosechasPorVenir, incidenciasGraves, insumosPorReponer, laboresAtrasadas, siembrasAtrasadas } from '../shared/utils/resumenInicio';
 import { formatArea } from '../utils/area';
 import { formatCantidad, hoyISO } from '../utils/formato';
 import { AvisosInicio } from './inicio/Avisos';
 import { construirAvisos } from './inicio/construirAvisos';
+import PaisajeHero from './inicio/PaisajeHero';
+import RielesSecciones from './inicio/RielesSecciones';
 import { cargarResumen, vacio } from './inicio/cargarResumen';
 import { TarjetaAvance, TarjetaCategorias, TarjetaCosechas, TarjetaLabores, TarjetaProduccion, TarjetaStock } from './inicio/Tarjetas';
 
@@ -26,23 +26,14 @@ const SALUDO: Record<Rol, string> = {
   SUPERVISOR: 'Indicadores de la operación: avance de campañas, labores y producción.',
 };
 
-const ACCESOS: { seccion: Exclude<Seccion, 'inicio'>; nombre: string; detalle: string }[] = [
-  { seccion: 'predios', nombre: 'Predios', detalle: 'Campos y ubicaciones' },
-  { seccion: 'parcelas', nombre: 'Parcelas', detalle: 'Lotes y superficies' },
-  { seccion: 'cultivos', nombre: 'Cultivos', detalle: 'Catálogo de cultivos' },
-  { seccion: 'campanas', nombre: 'Campañas', detalle: 'Planificación por temporada' },
-  { seccion: 'labores', nombre: 'Labores', detalle: 'Trabajo en el campo' },
-  { seccion: 'insumos', nombre: 'Insumos', detalle: 'Inventario y movimientos' },
-  { seccion: 'cosechas', nombre: 'Cosechas', detalle: 'Producción registrada' },
-  { seccion: 'incidencias', nombre: 'Incidencias', detalle: 'Problemas reportados' },
-  { seccion: 'usuarios', nombre: 'Usuarios', detalle: 'Cuentas y roles' },
-  { seccion: 'auditoria', nombre: 'Auditoría', detalle: 'Historial de cambios' },
-];
+const SALUDO_HORA = { manana: 'Buen día', tarde: 'Buenas tardes', noche: 'Buenas noches' };
+const momentoDelDia = () => { const h = new Date().getHours(); return h < 12 ? 'manana' as const : h < 19 ? 'tarde' as const : 'noche' as const; };
 
 const fechaDeHoy = () =>
   new Date().toLocaleDateString('es-BO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 export default function DashboardPage() {
   const { sesion, puedeVer } = useAuth();
+  const [momento] = useState(momentoDelDia);
   const rol = sesion?.rol ?? 'SUPERVISOR';
   const { datos, loading, error } = useCarga(cargarResumen(rol), vacio, rol, 'inicio');
   const { predios, parcelas, cultivos, campanas, labores, insumos, usuarios, asignaciones, incidencias } = datos;
@@ -126,11 +117,11 @@ export default function DashboardPage() {
   return (
     <section className="feature-page">
       <div className="inicio-hero">
-        <p className="eyebrow">PANEL · {NOMBRE_ROL[rol].toUpperCase()}</p>
-        <h1>Hola, {sesion?.nombreCompleto.split(' ')[0]}</h1>
+        <PaisajeHero noche={momento === 'noche'} />
+        <p className="eyebrow">{NOMBRE_ROL[rol].toUpperCase()}</p>
+        <h1>{SALUDO_HORA[momento]}, {sesion?.nombreCompleto.split(' ')[0]}</h1>
         <p>{SALUDO[rol]}</p>
         <span className="inicio-hero__fecha"><CalendarDays size={15} aria-hidden />{fechaLarga}</span>
-        <Sprout className="inicio-hero__dibujo" size={190} strokeWidth={1.25} aria-hidden />
       </div>
 
       {loading && <div className="state-card">Cargando resumen...</div>}
@@ -139,21 +130,7 @@ export default function DashboardPage() {
         <>
           <StatsGrid stats={stats[rol]} />
           <AvisosInicio avisos={avisos} />
-          <h2 className="inicio-titulo">Accesos rápidos</h2>
-          <nav className="accesos-grid" aria-label="Accesos rápidos">
-            {ACCESOS.filter((acceso) => puedeVer(acceso.seccion)).map(({ seccion, nombre, detalle }) => {
-              const Icono = ICONO_SECCION[seccion];
-              return (
-                <Link key={seccion} className="acceso" to={`/${seccion}`}>
-                  <span className="acceso__icono"><Icono size={19} aria-hidden /></span>
-                  <span>
-                    <strong>{seccion === 'labores' && rol === 'OPERARIO' ? 'Mis labores' : nombre}</strong>
-                    <small>{detalle}</small>
-                  </span>
-                </Link>
-              );
-            })}
-          </nav>
+          <RielesSecciones />
           <div className="dashboard-grid">
             {tarjetas[rol].map((tarjeta, i) => <Fragment key={i}>{tarjeta}</Fragment>)}
           </div>

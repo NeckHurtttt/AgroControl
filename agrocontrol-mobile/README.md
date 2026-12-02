@@ -1,94 +1,66 @@
-# AgroControl Móvil — Guías 01 y 02
+# AgroControl Móvil — Guías 01 a 15
 
-App Expo + React Native + TypeScript (plantilla `blank-typescript`). Adapta ParkFlow360 Mobile al dominio de AgroControl:
+App Expo 58 + React Native + TypeScript. Adapta ParkFlow360 Mobile al proyecto:
 **Cliente → Predio** y **Vehículo → Parcela** (relación 1:N por `predioId`).
 
-> Conectada al backend: la app pide login (`POST /api/auth/login`, usuarios semilla con contraseña `agro123`)
-> y carga predios, parcelas, cultivos, campañas, labores, incidencias y cosechas de la API con el token JWT
-> (`src/api/cliente.ts`). Deslizar hacia abajo recarga. Sin backend, el botón **Ver datos de demostración**
-> usa los datos ficticios de `src/data/demoData.ts` (los de las guías 01 y 02).
+Tiene dos zonas, a propósito separadas:
+
+| Zona | Rutas | Dónde viven los datos |
+|---|---|---|
+| Práctica local | `/predios`, `/parcelas` | Memoria (reducer). Se reinician al cerrar la app |
+| Sistema real | `/remoto/...` (exige sesión) | Spring Boot + PostgreSQL; copia de predios en SQLite |
+
+## Qué guía está en qué archivo
+
+| Guía | Archivos |
+|---|---|
+| 01–02 Componentes, props, estilos | `src/components/`, `src/theme/` |
+| 03 Expo Router | `src/app/` (`_layout.tsx`, `[id].tsx`, `+not-found.tsx`) |
+| 04 Formularios y validación | `src/domain/validaciones.ts`, `PredioForm.tsx`, `ParcelaForm.tsx` |
+| 05–06 CRUD local 1:N | `src/state/agroReducer.ts`, `src/state/AgroContext.tsx` |
+| 07 Capas y contratos | `src/domain/reglas.ts`, `src/domain/contratos.ts`, `src/hooks/` |
+| 08 HTTP | `src/infra/http/apiClient.ts`, `errores.ts`, `src/app/diagnostico.tsx` |
+| 09–10 CRUD REST | `prediosApi.ts`, `parcelasApi.ts`, `adaptadores.ts`, `src/app/remoto/` |
+| 11 JWT y SecureStore | `src/state/AuthContext.tsx`, `src/security/sesionStorage.ts`, `src/app/remoto/_layout.tsx` |
+| 12 Sin conexión | `src/offline/cache.ts`, `src/app/remoto/offline/` |
+| 13 Cámara y galería | `src/app/remoto/incidencias/[id].tsx`, `incidenciasApi.ts` |
+| 14 Pruebas | `tests/` (Vitest) |
+| 15 APK | `app.json`, `eas.json` |
+
+## Verificar
+
+```bash
+npm install
+npx tsc --noEmit
+npx vitest run
+npx expo lint
+npx expo-doctor
+```
+
+## Compilar la APK en la PC (sin EAS)
+
+```bash
+npx expo prebuild -p android --clean
+cd android
+JAVA_HOME=/usr/lib/jvm/java-21-openjdk NODE_ENV=production ./gradlew assembleRelease
+# app/build/outputs/apk/release/app-release.apk
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+La APK abre sin Metro ni Expo Go. Va firmada con la clave de depuración: sirve para la defensa, no para Play Store.
+`usesCleartextTraffic` está activado porque el backend de clase usa `http://`; en producción corresponde HTTPS.
+En la nube: `eas build -p android --profile preview` (APK) o `production` (AAB).
 
 ## Conectar con el backend
 
-1. Levantar el backend: `./iniciar.sh` en la raíz del repo (Docker, puerto 8080).
-2. En el login, **Servidor**:
-   - Emulador de Android: `http://10.0.2.2:8080` (viene por defecto).
-   - Teléfono real con Expo Go: `http://<IP-de-la-PC>:8080` (misma red Wi-Fi). También se puede fijar
-     con `EXPO_PUBLIC_API_URL=http://<IP>:8080` en `agrocontrol-mobile/.env`.
-3. Entrar con `jefe@agrocontrol.com` / `agro123` (u otro usuario semilla). Lo que se ve depende del rol:
-   el operario solo recibe sus labores asignadas y no ve cosechas.
+- Emulador: `http://10.0.2.2:8080` (valor por defecto).
+- Teléfono real: `http://<IP-de-la-PC>:8080`, escrito en el login, con ambos en la misma red.
+- El backend necesita la migración `V14` (columna `version` de predio y parcela).
 
-## Ejecutar
+Solo el rol ADMINISTRADOR modifica predios y parcelas: la app oculta los botones, pero quien lo impide es Spring Security.
 
-```bash
-node -v && npm -v
-adb devices -l            # el emulador debe aparecer como "device"
-cd agrocontrol-mobile
-npm install
-npx expo start            # tecla "a" con el emulador abierto
-npx tsc --noEmit          # revisión de tipos, sin generar JS
-```
+## Límites conocidos
 
-## Guía 01 (commit propio)
-
-`App.tsx` único: dos `Pressable` (Predios / Parcelas), `useState<Seccion>`, ternario
-"Módulo Predios" / "Módulo Parcelas", contadores en **0**, `SafeAreaView` + `ScrollView` y
-`accessibilityRole="button"`.
-
-Flujo: toque → `onPress` → `setSeccion` → re-render. Ningún paso consulta Spring Boot.
-
-## Guía 02 — estructura (9 archivos)
-
-| Archivo | Responsabilidad |
-|---|---|
-| `App.tsx` | Dueño del estado (`seccion`, `predioId`); deriva datos y compone |
-| `src/models/agro.ts` | Tipos `Predio`, `Parcela`, `Seccion` (contrato, no datos) |
-| `src/data/demoData.ts` | `PREDIOS` y `PARCELAS` ficticios |
-| `src/theme/palette.ts` | Colores centralizados (`PALETTE`) |
-| `src/components/MetricCard.tsx` | Métrica reutilizable |
-| `src/components/TabSelector.tsx` | Cambia de sección (avisa con `alCambiar`) |
-| `src/components/PredioCard.tsx` | Presenta un predio; avisa con `alSeleccionar` |
-| `src/components/ParcelaCard.tsx` | Presenta una parcela con su predio |
-| `src/components/EmptyState.tsx` | Lista vacía ≠ error |
-
-Estado derivado (no se guarda en otro `useState`):
-
-```ts
-const predioElegido = PREDIOS.find((p) => p.id === predioId) ?? null;
-const parcelasElegidas = predioElegido
-  ? PARCELAS.filter((p) => p.predioId === predioElegido.id)
-  : [];
-```
-
-## Casos de aceptación
-
-| # | Caso | Resultado esperado |
-|---|---|---|
-| 1 | Fundo San José (id 1) | Dos parcelas: 101 y 102 |
-| 2 | Fundo Las Palmeras (id 2) | Una parcela: 103 |
-| 3 | Predio El Retiro (id 3) | **INACTIVO** y dos parcelas: 104 y 105 |
-| 4 | Predio Nuevo Horizonte (id 4) | `EmptyState`: "Este predio todavía no tiene parcelas." |
-| 5 | Pestaña Parcelas | Cinco tarjetas, cada una con su predio |
-| 6 | `npx tsc --noEmit` | Termina sin errores |
-
-| Inicio | San José | Sin parcelas | Todas |
-|---|---|---|---|
-| ![](docs/capturas/01-inicio.png) | ![](docs/capturas/02-san-jose.png) | ![](docs/capturas/03-sin-parcelas.png) | ![](docs/capturas/04-todas-parcelas.png) |
-
-## Detalle del predio (después de las guías)
-
-Tocar un predio abre su pantalla (`PredioDetalle`); "‹ Volver a predios" o el botón atrás de Android regresan a la lista. Muestra:
-
-- Datos del predio (ubicación, hectáreas totales y en parcelas, aviso si está inactivo), conteos y la barra de estado del campo.
-- Una ficha completa por parcela (`ParcelaDetalle`): área y % del predio, **siembra actual** con etapa y avance del ciclo, **labores** de la campaña (hechas, en curso, pendientes y la próxima), **incidencias** (sin atender, en atención, resueltas) y **campañas anteriores** con su cosecha y rendimiento en t/ha.
-
-Todo sale de `src/data/demoData.ts` (se agregaron `LABORES`, `COSECHAS`, `INCIDENCIAS` y campañas finalizadas) y se calcula en `src/logic/detalleParcela.ts`: no se guarda nada derivado. Los modelos siguen siendo espejo del backend (`Labor`, `Cosecha`, `Incidencia`), así que cuando la app consuma la API solo cambia de dónde vienen los arreglos.
-
-## Preguntas de defensa
-
-- **¿Por qué `predioId` vive en App y no en cada `PredioCard`?** Una sola fuente de verdad: si cada tarjeta guardara su selección, podrían quedar dos seleccionadas a la vez. La tarjeta recibe `seleccionado` como prop y avisa con `alSeleccionar`; App llama `setPredioId`.
-- **¿Qué pasa con `onPress={alSeleccionar()}`?** La función se ejecuta durante el render (no al tocar), cambia estado en cada render y provoca un bucle. Lo correcto es `onPress={() => alSeleccionar(predio.id)}`.
-- **¿Cómo sabe la app que San José tiene dos parcelas?** `PARCELAS.filter(p => p.predioId === 1)` conserva 101 y 102. `find` no sirve porque devuelve solo el primero.
-- **¿TypeScript garantiza que `predioId` exista?** No: `predioId: 999` sigue siendo `number`. Eso lo garantiza la foreign key `parcela.id_predio → predio.id_predio` en PostgreSQL.
-- **¿Por qué Nuevo Horizonte muestra vacío y no error?** El predio existe y `filter` devuelve `[]`, un resultado válido. Un error HTTP aparecerá recién cuando se consuma la API.
-- **¿Por qué `key={predio.id}` y no el índice?** El id es la identidad estable; el índice cambia si se inserta un elemento al inicio.
+- Sin conexión solo se **editan** predios ya descargados; no hay altas ni borrados offline.
+- La sincronización es manual. Un 409 queda pendiente hasta que el usuario lo descarte.
+- No hay refresh token: al vencer el JWT se vuelve a iniciar sesión.
