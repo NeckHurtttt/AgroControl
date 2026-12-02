@@ -320,3 +320,6 @@ Expo encuentra el emulador con `ANDROID_HOME` (normalmente `~/Android/Sdk`). Si 
 - Los commits siguen Conventional Commits (`feat(api): ...`, `fix: ...`, `docs: ...`, `chore: ...`), un cambio coherente por commit.
 - Remotos del equipo: `origin` (SalinasMiguel/AgroControl) y el fork `NeckHurtttt/AgroControl`.
 
+
+## 15. Licencia
+[MIT](LICENSE).
