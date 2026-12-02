@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: 999,
   },
   texto: { fontSize: 12, fontFamily: FUENTE.fuerte },
 });

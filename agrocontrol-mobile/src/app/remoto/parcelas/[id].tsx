@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback } from "react";
 import { Alert, Text } from "react-native";
-import { Aviso, Boton, Dato, EstadoConsulta, NoDisponible, Pantalla, estilos } from "../../../components/ui";
+import { Aviso, Boton, Dato, EstadoConsulta, NoDisponible, Pantalla, Tarjeta, estilos } from "../../../components/ui";
 import { useConsulta } from "../../../hooks/useConsulta";
 import { useEnvio } from "../../../hooks/useEnvio";
 import { parcelasApi } from "../../../infra/http/parcelasApi";
@@ -45,10 +45,12 @@ export default function ParcelaRemota() {
       {datos && (
         <>
           <Text style={estilos.titulo}>Parcela {datos.parcela.codigo}</Text>
+          <Tarjeta>
           <Dato etiqueta="ID" valor={`${datos.parcela.id} · versión ${datos.parcela.version}`} />
           <Dato etiqueta="Predio" valor={datos.predio.nombre} />
           <Dato etiqueta="Área" valor={`${datos.parcela.areaHa} ha`} />
           <Dato etiqueta="Estado" valor={visualParcela(datos.parcela.estado).texto} />
+          </Tarjeta>
           {borrado.error && <Aviso tipo="error" texto={borrado.error} />}
           {esAdmin && (
             <>

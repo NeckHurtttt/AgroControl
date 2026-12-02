@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Alert, Text } from "react-native";
-import { Boton, Dato, NoDisponible, Pantalla, estilos } from "../../components/ui";
+import { Boton, Dato, NoDisponible, Pantalla, Tarjeta, estilos } from "../../components/ui";
 import { useAgro } from "../../state/AgroContext";
 import { visualParcela } from "../../theme/estados";
 import { leerId } from "../../utils/rutas";
@@ -31,9 +31,11 @@ export default function ParcelaLocal() {
   return (
     <Pantalla>
       <Text style={estilos.titulo}>Parcela {parcela.codigo}</Text>
+      <Tarjeta>
       <Dato etiqueta="Predio" valor={predios.find((p) => p.id === parcela.predioId)?.nombre ?? "Desconocido"} />
       <Dato etiqueta="Área" valor={`${parcela.areaHa} ha`} />
       <Dato etiqueta="Estado" valor={visualParcela(parcela.estado).texto} />
+      </Tarjeta>
       <Boton texto="Editar o mover de predio" alPulsar={() => router.push({ pathname: "/parcelas/editar/[id]", params: { id: String(parcela.id) } })} />
       <Boton tipo="peligro" texto="Eliminar parcela" alPulsar={eliminar} />
     </Pantalla>

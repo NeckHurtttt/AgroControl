@@ -65,8 +65,8 @@ export default function SinConexion() {
       }
       ListEmptyComponent={datos ? <EmptyState mensaje="La copia está vacía. Con conexión, pulse Descargar." /> : undefined}
       renderItem={({ item }) => (
-        <View style={[estilos.opcion, { paddingVertical: 12, gap: 8 }]}>
-          <Text style={estilos.dato}>{item.nombre}</Text>
+        <View style={estilos.tarjeta}>
+          <Text style={estilos.renglonTitulo}>{item.nombre}</Text>
           <Text style={estilos.texto}>{item.ubicacion || "Sin ubicación"} · {item.areaHa} ha · versión {item.version}</Text>
           {item.pendiente && <Aviso texto="PENDIENTE: guardado solo en este teléfono" />}
           {esAdmin && <Boton tipo="borde" texto="Editar sin conexión" alPulsar={() => router.push({ pathname: "/remoto/offline/[id]", params: { id: String(item.id) } })} />}

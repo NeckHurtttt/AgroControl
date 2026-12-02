@@ -262,3 +262,6 @@ rect.v-linea { fill: var(--color-border-strong); stroke: none; }
 .operador__comentario p { margin: 0; }
 .operador__comentario--leido { opacity: .6; }
 .operador__texto { white-space: pre-wrap; }
+
+/* En celular angosto el nombre empuja los botones fuera de la pantalla: queda solo el logo. */
+@media (max-width: 440px) { .topbar__marca strong { display: none; } }

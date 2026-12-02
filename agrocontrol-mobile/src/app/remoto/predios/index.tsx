@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { FlatList, View } from "react-native";
 import { EmptyState } from "../../../components/EmptyState";
 import { PredioCard } from "../../../components/PredioCard";
-import { Boton, EstadoConsulta, estilos } from "../../../components/ui";
+import { Flotante, EstadoConsulta, estilos } from "../../../components/ui";
 import { parcelasDe } from "../../../domain/reglas";
 import { useConsulta } from "../../../hooks/useConsulta";
 import { parcelasApi } from "../../../infra/http/parcelasApi";
@@ -19,6 +19,7 @@ export default function PrediosRemotos() {
   const { esAdmin } = useAuth();
   const { datos, cargando, error, recargar } = useConsulta(consultar);
   return (
+    <View style={estilos.flex}>
     <FlatList
       data={datos?.predios ?? []}
       keyExtractor={(p) => String(p.id)}
@@ -27,7 +28,6 @@ export default function PrediosRemotos() {
       onRefresh={recargar}
       ListHeaderComponent={
         <View style={estilos.cabeceraLista}>
-          {esAdmin && <Boton texto="Nuevo predio" alPulsar={() => router.push("/remoto/predios/nuevo")} />}
           <EstadoConsulta cargando={cargando && !datos} error={error} alReintentar={recargar} />
         </View>
       }
@@ -40,5 +40,7 @@ export default function PrediosRemotos() {
         />
       )}
     />
+      {esAdmin && <Flotante texto="Nuevo predio" alPulsar={() => router.push("/remoto/predios/nuevo")} />}
+    </View>
   );
 }

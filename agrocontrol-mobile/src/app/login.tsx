@@ -1,7 +1,7 @@
 import { Redirect } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
-import { Aviso, Boton, Campo, Pantalla, estilos } from "../components/ui";
+import { Aviso, Boton, Campo, Hero, Pantalla, estilos } from "../components/ui";
 import { useEnvio } from "../hooks/useEnvio";
 import { URL_POR_DEFECTO } from "../infra/http/config";
 import { useAuth } from "../state/AuthContext";
@@ -23,9 +23,10 @@ export default function Login() {
 
   return (
     <Pantalla>
-      <Text style={estilos.texto}>Use su usuario de AgroControl. En un teléfono real, el servidor es la IP de la PC (por ejemplo http://192.168.0.10:8080).</Text>
+      <Hero sobre="AGROCONTROL" titulo="Bienvenido" texto="Entre con su usuario de AgroControl." />
       {aviso && <Aviso tipo="error" texto={aviso} />}
       <Campo etiqueta="Servidor" value={url} onChangeText={setUrl} autoCapitalize="none" autoCorrect={false} keyboardType="url" />
+      <Text style={estilos.texto}>En un teléfono real, es la IP de la PC: http://192.168.0.10:8080</Text>
       <Campo etiqueta="Correo" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" />
       <Campo etiqueta="Contraseña" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" onSubmitEditing={pulsar} />
       {error && <Aviso tipo="error" texto={error} />}

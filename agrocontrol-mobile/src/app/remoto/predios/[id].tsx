@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { Alert, Text } from "react-native";
 import { EmptyState } from "../../../components/EmptyState";
 import { ParcelaCard } from "../../../components/ParcelaCard";
-import { Aviso, Boton, Dato, EstadoConsulta, NoDisponible, Pantalla, estilos } from "../../../components/ui";
+import { Aviso, Boton, Dato, EstadoConsulta, NoDisponible, Pantalla, Tarjeta, estilos } from "../../../components/ui";
 import { useConsulta } from "../../../hooks/useConsulta";
 import { useEnvio } from "../../../hooks/useEnvio";
 import { parcelasApi } from "../../../infra/http/parcelasApi";
@@ -46,10 +46,12 @@ export default function PredioRemoto() {
       {datos && (
         <>
           <Text style={estilos.titulo}>{datos.predio.nombre}</Text>
+          <Tarjeta>
           <Dato etiqueta="ID" valor={`${datos.predio.id} · versión ${datos.predio.version}`} />
           <Dato etiqueta="Ubicación" valor={datos.predio.ubicacion || "Sin ubicación"} />
           <Dato etiqueta="Área" valor={`${datos.predio.areaHa} ha`} />
           <Dato etiqueta="Estado" valor={datos.predio.activo ? "Activo" : "Inactivo"} />
+          </Tarjeta>
           <Text style={estilos.subtitulo}>Parcelas ({datos.parcelas.length})</Text>
           {datos.parcelas.length === 0 && <EmptyState mensaje="Este predio todavía no tiene parcelas." />}
           {datos.parcelas.map((p) => (

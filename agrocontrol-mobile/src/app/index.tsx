@@ -1,4 +1,5 @@
 import { Link, useRouter } from "expo-router";
+import { LandPlot, Sprout } from "lucide-react-native";
 import { Text, View } from "react-native";
 import { MetricCard } from "../components/MetricCard";
 import { Boton, Hero, Pantalla, TarjetaMenu, estilos } from "../components/ui";
@@ -12,7 +13,7 @@ export default function Inicio() {
   const resumen = useResumenAgro();
   return (
     <Pantalla>
-      <Hero sobre="AGROCONTROL" titulo="Sistema real" texto={sesion ? `Sesión de ${sesion.nombreCompleto}.` : "Su campo, en orden. Requiere iniciar sesión."} />
+      <Hero sobre="AGROCONTROL" titulo="Su campo, en orden" texto={sesion ? `Sesión de ${sesion.nombreCompleto}.` : "Inicie sesión para ver sus predios."} />
       <Boton texto={sesion ? "Entrar al sistema" : "Iniciar sesión"} alPulsar={() => router.push("/remoto")} />
 
       <Text style={estilos.titulo}>Práctica local</Text>
@@ -23,8 +24,8 @@ export default function Inicio() {
         <MetricCard etiqueta="Sembradas" valor={resumen.sembradas} />
       </View>
       <View style={estilos.rejilla}>
-        <TarjetaMenu titulo="Predios" detalle="Estancias y campos" color={PALETTE.campo} alPulsar={() => router.push("/predios")} />
-        <TarjetaMenu titulo="Parcelas" detalle="Lotes y hectáreas" color={PALETTE.almacen} alPulsar={() => router.push("/parcelas")} />
+        <TarjetaMenu titulo="Predios" detalle="Estancias y campos" color={PALETTE.campo} icono={LandPlot} alPulsar={() => router.push("/predios")} />
+        <TarjetaMenu titulo="Parcelas" detalle="Lotes y hectáreas" color={PALETTE.almacen} icono={Sprout} alPulsar={() => router.push("/parcelas")} />
       </View>
 
       <Link href="/diagnostico" style={{ color: PALETTE.acento, fontFamily: FUENTE.texto, fontSize: 16, paddingVertical: 12, textAlign: "center", textDecorationLine: "underline" }}>

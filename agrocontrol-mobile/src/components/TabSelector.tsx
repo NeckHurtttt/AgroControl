@@ -34,13 +34,11 @@ export function TabSelector({ seccion, alCambiar }: Props) {
 }
 
 const styles = StyleSheet.create({
-  fila: { flexDirection: "row", gap: 12 },
+  fila: { flexDirection: "row", gap: 4, padding: 4, borderRadius: 999, backgroundColor: PALETTE.pista },
   boton: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: PALETTE.acento,
+    borderRadius: 999,
     alignItems: "center",
   },
   botonActivo: { backgroundColor: PALETTE.acento },

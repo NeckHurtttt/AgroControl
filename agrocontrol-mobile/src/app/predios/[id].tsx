@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Alert, Text } from "react-native";
 import { EmptyState } from "../../components/EmptyState";
 import { ParcelaCard } from "../../components/ParcelaCard";
-import { Boton, Dato, NoDisponible, Pantalla, estilos } from "../../components/ui";
+import { Boton, Dato, NoDisponible, Pantalla, Tarjeta, estilos } from "../../components/ui";
 import { parcelasDe, puedeEliminarPredio } from "../../domain/reglas";
 import { useAgro } from "../../state/AgroContext";
 import { leerId } from "../../utils/rutas";
@@ -39,9 +39,11 @@ export default function PredioLocal() {
   return (
     <Pantalla>
       <Text style={estilos.titulo}>{predio.nombre}</Text>
+      <Tarjeta>
       <Dato etiqueta="Ubicación" valor={predio.ubicacion || "Sin ubicación"} />
       <Dato etiqueta="Área" valor={`${predio.areaHa} ha`} />
       <Dato etiqueta="Estado" valor={predio.activo ? "Activo" : "Inactivo"} />
+      </Tarjeta>
       <Text style={estilos.subtitulo}>Parcelas ({hijas.length})</Text>
       {hijas.length === 0 && <EmptyState mensaje="Este predio todavía no tiene parcelas." />}
       {hijas.map((p) => (

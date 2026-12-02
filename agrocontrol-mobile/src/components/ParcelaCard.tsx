@@ -4,6 +4,7 @@ import { FUENTE, PALETTE } from "../theme/palette";
 import { visualParcela } from "../theme/estados";
 import { CampanaProgreso } from "./CampanaProgreso";
 import { EstadoChip } from "./EstadoChip";
+import { estilos } from "./ui";
 
 type Props = {
   parcela: Parcela;
@@ -21,7 +22,7 @@ export function ParcelaCard({ parcela, nombrePredio, campana, cultivo, alSelecci
       accessibilityLabel={`Parcela ${parcela.codigo}, ${parcela.areaHa} hectáreas, predio ${nombrePredio}, ${visual.texto}`}
       disabled={!alSeleccionar}
       onPress={() => alSeleccionar?.(parcela.id)}
-      style={[styles.tarjeta, { borderLeftColor: visual.color }]}
+      style={({ pressed }) => [estilos.tarjeta, styles.borde, { borderLeftColor: visual.color }, pressed && estilos.hundido]}
     >
       <View style={styles.cabecera}>
         <Text style={styles.codigo}>
@@ -38,15 +39,7 @@ export function ParcelaCard({ parcela, nombrePredio, campana, cultivo, alSelecci
 }
 
 const styles = StyleSheet.create({
-  tarjeta: {
-    backgroundColor: PALETTE.superficie,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderLeftWidth: 6,
-    borderColor: PALETTE.borde,
-    padding: 14,
-    gap: 4,
-  },
+  borde: { borderLeftWidth: 6, gap: 4 },
   cabecera: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
   codigo: { fontSize: 16, fontFamily: FUENTE.titulo, color: PALETTE.texto },
   id: { fontSize: 13, fontFamily: FUENTE.texto, color: PALETTE.textoSuave },

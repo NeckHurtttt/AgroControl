@@ -44,7 +44,7 @@ export function ResumenCampo({ parcelas }: Props) {
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { backgroundColor: PALETTE.superficie, borderRadius: 12, padding: 16, gap: 8 },
+  tarjeta: { backgroundColor: PALETTE.superficie, borderRadius: 22, padding: 18, gap: 10, elevation: 3, shadowColor: PALETTE.oscuro },
   titulo: { fontSize: 16, fontFamily: FUENTE.titulo, color: PALETTE.texto },
   barra: { flexDirection: "row", height: 16, borderRadius: 8, overflow: "hidden", gap: 2 },
   leyenda: { flexDirection: "row", alignItems: "center", gap: 8 },

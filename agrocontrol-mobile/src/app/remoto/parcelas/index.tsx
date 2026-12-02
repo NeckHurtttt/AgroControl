@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import { FlatList, View } from "react-native";
 import { EmptyState } from "../../../components/EmptyState";
 import { ParcelaCard } from "../../../components/ParcelaCard";
-import { Boton, EstadoConsulta, Opcion, estilos } from "../../../components/ui";
+import { Flotante, EstadoConsulta, Fichas, estilos } from "../../../components/ui";
 import { useConsulta } from "../../../hooks/useConsulta";
 import { parcelasApi } from "../../../infra/http/parcelasApi";
 import { prediosApi } from "../../../infra/http/prediosApi";
@@ -22,6 +22,7 @@ export default function ParcelasRemotas() {
   // Mientras llega la respuesta del filtro nuevo no se muestran las parcelas del anterior
   const alDia = datos !== null && datos.filtro === filtro;
   return (
+    <View style={estilos.flex}>
     <FlatList
       data={alDia ? datos.parcelas : []}
       keyExtractor={(p) => String(p.id)}
@@ -30,9 +31,7 @@ export default function ParcelasRemotas() {
       onRefresh={recargar}
       ListHeaderComponent={
         <View style={estilos.cabeceraLista}>
-          {esAdmin && <Boton texto="Nueva parcela" alPulsar={() => router.push("/remoto/parcelas/nuevo")} />}
-          <Opcion texto="Todos los predios" elegida={filtro === null} alElegir={() => setFiltro(null)} />
-          {datos?.predios.map((p) => <Opcion key={p.id} texto={p.nombre} elegida={filtro === p.id} alElegir={() => setFiltro(p.id)} />)}
+          <Fichas opciones={[{ valor: 0, texto: "Todos" }, ...(datos?.predios ?? []).map((p) => ({ valor: p.id, texto: p.nombre }))]} valor={filtro ?? 0} alElegir={(v) => setFiltro(v || null)} />
           <EstadoConsulta cargando={cargando && !alDia} error={error} alReintentar={recargar} />
         </View>
       }
@@ -45,5 +44,7 @@ export default function ParcelasRemotas() {
         />
       )}
     />
+      {esAdmin && <Flotante texto="Nueva parcela" alPulsar={() => router.push("/remoto/parcelas/nuevo")} />}
+    </View>
   );
 }

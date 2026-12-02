@@ -1,5 +1,6 @@
 import { Redirect, Stack } from "expo-router";
-import { ActivityIndicator } from "react-native";
+import { ActivityIndicator, View } from "react-native";
+import { BarraInferior } from "../../components/BarraInferior";
 import { useAuth } from "../../state/AuthContext";
 import { FUENTE, PALETTE } from "../../theme/palette";
 
@@ -10,6 +11,7 @@ export default function RemotoLayout() {
   if (cargando) return <ActivityIndicator style={{ flex: 1 }} color={PALETTE.acento} />;
   if (!sesion) return <Redirect href="/login" />;
   return (
+    <View style={{ flex: 1 }}>
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: PALETTE.oscuro },
@@ -18,7 +20,14 @@ export default function RemotoLayout() {
         contentStyle: { backgroundColor: PALETTE.fondo },
       }}
     >
-      <Stack.Screen name="index" options={{ title: "Sistema real" }} />
+      <Stack.Screen name="index" options={{ title: "AgroControl" }} />
+      <Stack.Screen name="mapa/index" options={{ title: "Mapa" }} />
+      <Stack.Screen name="clima/index" options={{ title: "Clima" }} />
+      <Stack.Screen name="labores/index" options={{ title: "Labores" }} />
+      <Stack.Screen name="insumos/index" options={{ title: "Insumos" }} />
+      <Stack.Screen name="maquinaria/index" options={{ title: "Maquinaria" }} />
+      <Stack.Screen name="personal/index" options={{ title: "Personal" }} />
+      <Stack.Screen name="finanzas/index" options={{ title: "Finanzas" }} />
       <Stack.Screen name="campo/index" options={{ title: "Estado del campo" }} />
       <Stack.Screen name="campo/[id]" options={{ title: "Ficha del predio" }} />
       <Stack.Screen name="predios/index" options={{ title: "Predios" }} />
@@ -35,5 +44,7 @@ export default function RemotoLayout() {
       <Stack.Screen name="incidencias/nueva" options={{ title: "Nueva incidencia" }} />
       <Stack.Screen name="incidencias/[id]" options={{ title: "Fotos de la incidencia" }} />
     </Stack>
+    <BarraInferior />
+    </View>
   );
 }

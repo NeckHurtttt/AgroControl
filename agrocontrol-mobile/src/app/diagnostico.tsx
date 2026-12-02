@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Text } from "react-native";
-import { Aviso, Boton, Campo, Dato, Pantalla, estilos } from "../components/ui";
+import { Aviso, Boton, Campo, Dato, Pantalla, Tarjeta, estilos } from "../components/ui";
 import { useEnvio } from "../hooks/useEnvio";
 import { limpiarUrl } from "../infra/http/apiClient";
 import { URL_POR_DEFECTO } from "../infra/http/config";
@@ -43,10 +43,12 @@ export default function Diagnostico() {
       {error && <Aviso tipo="error" texto={error} />}
       {resultado && (
         <>
+          <Tarjeta>
           <Dato etiqueta="HTTP" valor={String(resultado.http)} />
           <Dato etiqueta="Estado" valor={resultado.salud.status} />
           <Dato etiqueta="Aplicación" valor={resultado.salud.application} />
           <Dato etiqueta="Tiempo" valor={`${resultado.ms} ms`} />
+          </Tarjeta>
         </>
       )}
     </Pantalla>

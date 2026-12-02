@@ -1,9 +1,45 @@
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
+import { ChartPie, CloudSun, LandPlot, LogOut, Map, Package, ClipboardList, Sprout, Tractor, TriangleAlert, Users, Wallet, WifiOff, type LucideIcon } from "lucide-react-native";
 import { Alert, Text, View } from "react-native";
-import { Boton, Dato, Hero, Pantalla, TarjetaMenu, estilos } from "../../components/ui";
+import { Boton, Hero, Pantalla, TarjetaMenu, estilos } from "../../components/ui";
+import { puedeVer, type Modulo } from "../../domain/gestion";
 import { contarPendientes } from "../../offline/cache";
 import { useAuth } from "../../state/AuthContext";
 import { PALETTE } from "../../theme/palette";
+
+type Entrada = { titulo: string; detalle: string; ruta: string; icono: LucideIcon; modulo?: Modulo };
+const GRUPOS: { nombre: string; color: string; entradas: Entrada[] }[] = [
+  {
+    nombre: "Campo",
+    color: PALETTE.campo,
+    entradas: [
+      { titulo: "Estado del campo", detalle: "Resumen por predio", ruta: "campo", icono: ChartPie },
+      { titulo: "Mapa", detalle: "Lotes en satélite", ruta: "mapa", icono: Map },
+      { titulo: "Clima", detalle: "Lluvia y fumigación", ruta: "clima", icono: CloudSun },
+      { titulo: "Labores", detalle: "Trabajo del día", ruta: "labores", icono: ClipboardList, modulo: "labores" },
+      { titulo: "Predios", detalle: "Estancias y campos", ruta: "predios", icono: LandPlot },
+      { titulo: "Parcelas", detalle: "Lotes y hectáreas", ruta: "parcelas", icono: Sprout },
+      { titulo: "Incidencias y fotos", detalle: "Plagas y problemas", ruta: "incidencias", icono: TriangleAlert, modulo: "incidencias" },
+      { titulo: "Sin conexión", detalle: "Editar sin señal", ruta: "offline", icono: WifiOff },
+    ],
+  },
+  {
+    nombre: "Almacén y equipos",
+    color: PALETTE.almacen,
+    entradas: [
+      { titulo: "Insumos", detalle: "Stock disponible", ruta: "insumos", icono: Package, modulo: "insumos" },
+      { titulo: "Maquinaria", detalle: "Horas y mantenimiento", ruta: "maquinaria", icono: Tractor, modulo: "maquinaria" },
+    ],
+  },
+  {
+    nombre: "Plata",
+    color: "#2B6CB0",
+    entradas: [
+      { titulo: "Personal", detalle: "Jornales y contratistas", ruta: "personal", icono: Users, modulo: "personal" },
+      { titulo: "Finanzas", detalle: "Deudas y márgenes", ruta: "finanzas", icono: Wallet, modulo: "finanzas" },
+    ],
+  },
+];
 
 export default function MenuRemoto() {
   const router = useRouter();
@@ -20,17 +56,20 @@ export default function MenuRemoto() {
 
   return (
     <Pantalla>
-      <Hero sobre={sesion?.rol.replaceAll("_", " ") ?? ""} titulo={sesion?.nombreCompleto ?? ""} texto="Datos de Spring Boot y PostgreSQL." />
-      <Dato etiqueta="Servidor" valor={sesion?.url ?? ""} />
+      <Hero sobre={sesion?.rol.replaceAll("_", " ") ?? ""} titulo={`Hola, ${sesion?.nombreCompleto.split(" ")[0] ?? ""}`} texto={`Conectado a ${sesion?.url ?? ""}`} />
       {!esAdmin && <Text style={estilos.texto}>Su rol consulta predios y parcelas; solo el administrador los modifica.</Text>}
-      <View style={estilos.rejilla}>
-        <TarjetaMenu titulo="Estado del campo" detalle="Resumen por predio" color={PALETTE.campo} alPulsar={() => router.push("/remoto/campo")} />
-        <TarjetaMenu titulo="Predios" detalle="Estancias y campos" color={PALETTE.campo} alPulsar={() => router.push("/remoto/predios")} />
-        <TarjetaMenu titulo="Parcelas" detalle="Lotes y hectáreas" color={PALETTE.campo} alPulsar={() => router.push("/remoto/parcelas")} />
-        <TarjetaMenu titulo="Incidencias y fotos" detalle="Plagas y problemas" color={PALETTE.almacen} alPulsar={() => router.push("/remoto/incidencias")} />
-        <TarjetaMenu titulo="Sin conexión" detalle="Editar sin señal y sincronizar" color={PALETTE.gestion} alPulsar={() => router.push("/remoto/offline")} />
-      </View>
-      <Boton tipo="peligro" texto="Cerrar sesión" alPulsar={() => void cerrar()} />
+      {GRUPOS.map((g) => {
+        const visibles = g.entradas.filter((e) => !e.modulo || puedeVer(sesion?.rol, e.modulo));
+        return visibles.length === 0 ? null : (
+          <View key={g.nombre} style={estilos.bloque}>
+            <Text style={estilos.subtitulo}>{g.nombre}</Text>
+            <View style={estilos.rejilla}>
+              {visibles.map((e) => <TarjetaMenu key={e.ruta} titulo={e.titulo} detalle={e.detalle} color={g.color} icono={e.icono} alPulsar={() => router.push(`/remoto/${e.ruta}` as Href)} />)}
+            </View>
+          </View>
+        );
+      })}
+      <Boton tipo="peligro" icono={LogOut} texto="Cerrar sesión" alPulsar={() => void cerrar()} />
     </Pantalla>
   );
 }
