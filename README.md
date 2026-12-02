@@ -64,23 +64,23 @@ cd frontend && npm install && npm run dev        # 3. en otra terminal: web en h
 
 `./mvnw` (o `mvnw.cmd` en Windows) descarga Maven solo: no hace falta instalarlo. Las pruebas: `./mvnw test` en `backend/` y `npm run test:run` en `frontend/`, y los recorridos en navegador con `npm run test:e2e` (la primera vez, `npx playwright install chromium`; necesitan la app arriba); GitHub las corre en cada PR (`.github/workflows/ci.yml`).
 
-## Capturas
+## Recorridos
 
-| Panel principal | Predios |
-|---|---|
-| ![Inicio](docs/capturas/inicio.png) | ![Predios](docs/capturas/predios.png) |
-| **Parcelas** | **Labores** |
-| ![Parcelas](docs/capturas/parcelas.png) | ![Labores](docs/capturas/labores.png) |
-| **Insumos** | **Cosechas** |
-| ![Insumos](docs/capturas/insumos.png) | ![Cosechas](docs/capturas/cosechas.png) |
-| **Mapa** | **Finanzas** |
-| ![Mapa](docs/capturas/mapa.png) | ![Finanzas](docs/capturas/finanzas.png) |
+**Registrar un predio y su parcela**
 
-App móvil en un teléfono Android:
+![Alta de un predio y una parcela en la web](docs/gifs/web-registro.gif)
 
-| Inicio | Mapa | Clima | Labores |
-|---|---|---|---|
-| ![Inicio móvil](docs/capturas/movil-inicio.png) | ![Mapa móvil](docs/capturas/movil-mapa.png) | ![Clima móvil](docs/capturas/movil-clima.png) | ![Labores móvil](docs/capturas/movil-labores.png) |
+**Mapa, clima, maquinaria y finanzas**
+
+![Recorrido por los módulos de gestión](docs/gifs/web-gestion.gif)
+
+**Buscar con `Ctrl K` y elegir cómo navegar**
+
+![Buscador y modos de navegación](docs/gifs/web-navegacion.gif)
+
+**App móvil en un teléfono Android** (rol jefe de campo)
+
+<p align="center"><img src="docs/gifs/movil.gif" width="300" alt="App móvil: inicio, mapa, labores, predios y clima"/></p>
 
 ## Estructura del repositorio
 
