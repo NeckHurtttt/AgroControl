@@ -53,7 +53,7 @@ export default function FotosIncidencia() {
   const subir = () =>
     envio.enviar(async () => {
       if (!imagen) return;
-      const foto = await incidenciasApi.subirFoto(id, imagen.uri, imagen.mimeType ?? "image/jpeg");
+      const foto = await incidenciasApi.subirFoto(id, imagen.uri);
       setImagen(null);
       setMensaje(`El servidor guardó la foto ${foto.id} (${Math.round(foto.tamano / 1024)} KB).`);
       await recargar();
