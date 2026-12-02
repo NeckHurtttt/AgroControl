@@ -8,7 +8,7 @@
 ![React](https://img.shields.io/badge/React-TypeScript-3178C6)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791)
 
-Sistema de gestión de lotes agrícolas: predios, parcelas, campañas, labores, insumos y cosechas.
+Sistema de gestión agrícola, web y móvil: predios, parcelas, campañas, labores, insumos y cosechas, más mapa satelital, clima, maquinaria, personal, finanzas y trazabilidad con QR.
 
 ## Inicio rápido (sin instalar Java, Node ni PostgreSQL)
 
@@ -73,6 +73,14 @@ cd frontend && npm install && npm run dev        # 3. en otra terminal: web en h
 | ![Parcelas](docs/capturas/parcelas.png) | ![Labores](docs/capturas/labores.png) |
 | **Insumos** | **Cosechas** |
 | ![Insumos](docs/capturas/insumos.png) | ![Cosechas](docs/capturas/cosechas.png) |
+| **Mapa** | **Finanzas** |
+| ![Mapa](docs/capturas/mapa.png) | ![Finanzas](docs/capturas/finanzas.png) |
+
+App móvil en un teléfono Android:
+
+| Inicio | Mapa | Clima | Labores |
+|---|---|---|---|
+| ![Inicio móvil](docs/capturas/movil-inicio.png) | ![Mapa móvil](docs/capturas/movil-mapa.png) | ![Clima móvil](docs/capturas/movil-clima.png) | ![Labores móvil](docs/capturas/movil-labores.png) |
 
 ## Estructura del repositorio
 
@@ -83,7 +91,8 @@ AgroControl/
 ├── backend/            API REST · Java 21 + Spring Boot + JPA + Flyway
 ├── frontend/           Web · React + TypeScript + Vite
 ├── agrocontrol-mobile/  App móvil de las guías · React Native + TypeScript (Expo)
-├── database/           Scripts SQL de clase (ver database/README.md)
+├── database/           Scripts SQL de clase y foto del esquema (ver database/README.md)
+├── despliegue/         Guía para subirlo a un servidor con HTTPS
 └── docs/               Visión, glosario, requerimientos y decisiones
 ```
 
@@ -110,6 +119,8 @@ Desarrollar un sistema web/móvil para planificar campañas, registrar labores e
 - Cosecha
 - Incidentes 
 - Dashboard 
+
+Agregado después del MVP: mapa y clima, costos y finanzas, maquinaria, personal, almacenes y recetas, varias empresas, importación desde Excel y trazabilidad con QR.
 ## 5. Fuera de alcance
  - Sensores IoT
 - Facturación fiscal
@@ -123,14 +134,16 @@ Desarrollar un sistema web/móvil para planificar campañas, registrar labores e
 - Pruebas API: Postman
 - Contenedores: Docker / Docker Compose 
 - Versionado: Git + GitHub 
-- CI: GitHub Actions - IA: Spring AI, únicamente como capacidad complementaria
+- CI: GitHub Actions
+- IA: asistente opcional con la API de Claude (solo con `ANTHROPIC_API_KEY`); no prescribe dosis (RN-10)
  ## 7. Estado actual 
 - Documentación de visión, glosario, backlog y modelo relacional v0.1.
 - Base de datos PostgreSQL versionada con Flyway.
-- Backend con API REST de roles, usuarios, predios, parcelas, cultivos, campañas, labores, insumos y cosechas, con validación, CORS y Swagger.
-- Frontend web conectado a la API para todo el flujo: predio → parcela → campaña → labores e insumos → cosecha.
-- App móvil (Expo) conectada a la misma API: mis labores, detalle de labor (ejecutar y registrar consumo) y parcelas con sus campañas.
-- Pendiente: incidencias, bitácora de campo, asignación de labores, auditoría, autenticación y tests automatizados.
+- Backend con API REST, login JWT, permisos por rol, auditoría, validación, CORS y Swagger.
+- Frontend web conectado a la API para todo el flujo: predio → parcela → campaña → labores e insumos → cosecha, y los módulos de gestión de la sección 11.
+- App móvil (Expo) con las guías 01 a 15, mapa, clima, labores, insumos, maquinaria, personal y finanzas. APK probada en un teléfono Android real: login, CRUD con conflicto 409, modo sin conexión, cámara y rol jefe de campo.
+- Pruebas al 02/12/2026: 304 de backend, 105 de web, 15 recorridos en navegador y 33 de móvil.
+- Sin probar en teléfono: elegir foto de la galería, iniciar una labor y los roles operario, almacenero y supervisor.
  ## 8. Documentación 
 - `docs/01-vision/vision-v0.1.md` 
 - `docs/01-vision/glossary-v0.1.md` 
@@ -145,14 +158,18 @@ Desarrollar un sistema web/móvil para planificar campañas, registrar labores e
 ## 10. Base de datos
 El backend (`backend/`) usa Spring Boot + Spring Data JPA + Flyway sobre PostgreSQL.
 
-1. Crea una base de datos local vacía llamada `agrocontrol` en PostgreSQL (Flyway crea el esquema `agrocontrol` y las 15 tablas automáticamente al arrancar y aplica las migraciones V1 a V7: esquema, semilla, contraseñas de demo, `CHECK` de estados, índices, estados de labor/incidencia y almacén; ver [`database/README.md`](database/README.md)). Con Docker también sirve `docker compose up -d`, que levanta Postgres 17 en el puerto 5433.
+1. Crea una base de datos local vacía llamada `agrocontrol` en PostgreSQL (Flyway crea el esquema `agrocontrol` y sus tablas al arrancar, con las migraciones V1 a V28; ver [`database/README.md`](database/README.md)). Con Docker también sirve `docker compose up -d`, que levanta Postgres 17 en el puerto 5433.
 2. Configura las credenciales por variables de entorno (opcional, ya tienen valores por defecto para desarrollo local):
    - `AGROCONTROL_DB_URL` (por defecto `jdbc:postgresql://localhost:5432/agrocontrol`)
    - `AGROCONTROL_DB_USER` (por defecto `postgres`)
    - `AGROCONTROL_DB_PASSWORD` (por defecto `postgres`)
 3. Ejecuta la clase `com.agrocontrol.AgroControlApplication` (no `Main`, que sigue siendo solo una demo en memoria sin base de datos). Al iniciar, Flyway aplica la migración y la app imprime cuántos roles hay en la base de datos, confirmando la conexión.
 
-Las migraciones que ejecuta Flyway viven en `backend/src/main/resources/db/migration/` y son la única fuente de verdad; `database/esquema_actual.sql` es la foto completa del esquema resultante (V1 a V7) para consultarlo de un vistazo. Los demás scripts de `database/` (creación manual, semilla y pruebas) se describen en [`database/README.md`](database/README.md).
+Las migraciones que ejecuta Flyway viven en `backend/src/main/resources/db/migration/` y son la única fuente de verdad; `database/esquema_actual.sql` es la foto completa del esquema resultante (V1 a V28) para consultarlo de un vistazo.
+
+**Cambio del 02/12/2026:** la columna `version` de predio y parcela pasó de `V14` a `V28`. Una base que aplicó la `V14` anterior (rama `feat/movil-final`) no arranca con esta versión: hay que crearla de nuevo (`docker compose down -v` **borra los datos**; antes, sacar un respaldo). Una base que solo tenía hasta V13 se actualiza sola.
+
+Los demás scripts de `database/` (creación manual, semilla y pruebas) se describen en [`database/README.md`](database/README.md).
 
 ## 11. API REST
 Con el backend en marcha (`http://localhost:8080`). Swagger UI: `http://localhost:8080/swagger-ui.html`. Ejemplos listos en [`requests.http`](requests.http).
@@ -172,6 +189,27 @@ Con el backend en marcha (`http://localhost:8080`). Swagger UI: `http://localhos
 | Incidencias | `GET/POST /api/incidencias?parcelaId=`, `POST /{id}/atender`, `POST /{id}/resolver` | Parcela, campaña o labor (al menos una) y coherentes entre sí; ABIERTA → EN_ATENCION → RESUELTA (resolver pide cómo); las cierran administrador, jefe y supervisor |
 | Bitácora de campo | `GET/POST /api/labores/{id}/bitacora`, `GET /api/parcelas/{id}/bitacora` | RF-09 y RF-14. Se cierra cuando la campaña se finaliza (409); el operario solo anota en sus labores (403) |
 | Auditoría | `GET /api/auditoria?entidad=&idEntidad=` | RF-16, solo ADMINISTRADOR. Se llena sola: los casos de uso marcados con `@Auditable` (crear, editar o borrar predios y parcelas, transiciones de campaña y labor, stock, cosechas, usuarios y roles) dejan quién, qué y cuándo |
+
+### Módulos de gestión
+
+Qué rol entra a cada ruta lo decide `SecurityConfig`. El detalle de cada petición está en Swagger.
+
+| Módulo | Rutas principales | Para qué |
+|---|---|---|
+| Mapa | `GET /api/mapa`, `PUT /api/parcelas/{id}/geo` | Contorno y centro de cada parcela sobre imagen satelital |
+| Costos | `/api/campanas/{id}/costos` (gastos, presupuesto, precio) | Cuánto cuesta y cuánto deja cada campaña |
+| Finanzas | `/api/finanzas/...` (tipo de cambio, cuentas, ventas, comparativo, libro) | Deudas, pagos y ventas de grano |
+| Almacenes | `/api/almacenes/...`, `/api/recetas`, `/api/labores/{id}/orden` | Depósitos, traspasos, lotes por vencer, recetas y órdenes con firma |
+| Maquinaria | `/api/maquinas/...` | Horas, uso y mantenimiento |
+| Personal | `/api/personal/...` | Jornales, trabajadores y contratistas |
+| Origen | `/api/campanas/{id}/origen`, `GET /api/publico/origen/{token}` | Trazabilidad del lote con QR; la consulta pública no pide cuenta |
+| Empresas | `POST /api/registro`, `GET /api/empresa` | Varias empresas en una instalación, separadas con Row Level Security |
+| Importar y resumen | `/api/importar/...`, `GET /api/resumen-semanal` | Cargar planillas y ver lo hecho en la semana |
+| Avisos | `/api/push/...` | Notificaciones web |
+| Asistente | `GET/POST /api/asistente` | Opcional, con `ANTHROPIC_API_KEY` |
+| Fotos | `GET/POST /api/incidencias/{id}/fotos` | Multipart, hasta 5 MB |
+
+`PUT` de predio y parcela acepta `version`: si otro lo cambió antes, responde **409** y no pisa el dato.
 
 - Errores con formato `ProblemDetail` (`type`, `title`, `status`, `detail`, `instance` y `errores` por campo en los 400), desde `GlobalExceptionHandler`.
 - CORS autoriza `http://localhost:5173` (web) y `http://localhost:8081` (Expo web) por defecto; se cambia con `AGROCONTROL_CORS_ORIGINS`.
@@ -243,7 +281,7 @@ Si cambian de carpeta las migraciones y `mvn` falla con "more than one migration
 El dominio no conoce JPA: cada entidad tiene su `*JpaEntity` y su `*PersistenceMapper` en `out/persistence/`, y los estados son `enum` del dominio (ver `docs/06-defensa/notas-capitulo-05.md`).
 
 ## 12. Frontend web
-React + TypeScript + Vite en `frontend/`, organizado por features: `auth`, `predios`, `parcelas`, `cultivos`, `campanas`, `labores`, `insumos`, `cosechas`, `incidencias` y `usuarios`. Se entra con login, y el menú, las rutas y los botones dependen del rol. El panel de inicio resume la operación con datos en vivo.
+React + TypeScript + Vite en `frontend/`, organizado por features: `auth`, `predios`, `parcelas`, `cultivos`, `campanas`, `labores`, `insumos`, `cosechas`, `incidencias`, `usuarios`, `mapa`, `operacion` (maquinaria y personal), `finanzas`, `almacen`, `origen`, `campo` y otros. `Ctrl K` busca cualquier sección. Se entra con login, y el menú, las rutas y los botones dependen del rol. El panel de inicio resume la operación con datos en vivo.
 
 ```bash
 cd frontend
@@ -265,7 +303,7 @@ java -jar target/AgroControl-1.0-SNAPSHOT.jar   # web en http://localhost:8080, 
 El perfil descarga su propio Node en `backend/target/` (no hace falta tenerlo instalado) y construye con `npm run build:jar`, que usa `frontend/.env.jar` (`VITE_API_URL=/api`). Las rutas de React (`/predios`, `/parcelas`...) las resuelve `SpaConfig`, que responde `index.html`. Para desarrollar se siguen usando `./mvnw spring-boot:run` y `npm run dev` por separado. El `Dockerfile` de la raíz hace exactamente esto dentro de un contenedor (lo usan `iniciar.sh` / `iniciar.cmd`).
 
 ## 13. App móvil
-Expo + React Native + TypeScript en `agrocontrol-mobile/`, la app de las guías móviles 01 a 15. Adapta ParkFlow360 Mobile al dominio de AgroControl (Predio → Parcela, 1:N): práctica local, CRUD contra la API con login JWT, modo sin conexión, fotos de incidencias y APK. Detalle de cada guía en [`agrocontrol-mobile/README.md`](agrocontrol-mobile/README.md).
+Expo + React Native + TypeScript en `agrocontrol-mobile/`, la app de las guías móviles 01 a 15. Adapta ParkFlow360 Mobile al dominio de AgroControl (Predio → Parcela, 1:N): práctica local, CRUD contra la API con login JWT, modo sin conexión, fotos de incidencias, mapa, clima, módulos de gestión y APK. Detalle de cada guía en [`agrocontrol-mobile/README.md`](agrocontrol-mobile/README.md).
 
 ```bash
 cd agrocontrol-mobile

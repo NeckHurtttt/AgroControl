@@ -27,6 +27,16 @@ Tiene dos zonas, a propósito separadas:
 | 14 Pruebas | `tests/` (Vitest) |
 | 15 APK | `app.json`, `eas.json` |
 
+## Además de las guías
+
+| Pantalla | Archivos |
+|---|---|
+| Mapa satelital (WebView + Leaflet dentro de la APK; las imágenes sí necesitan internet) | `src/app/remoto/mapa/`, `src/infra/mapa/`, `scripts/empaquetar-leaflet.mjs` |
+| Clima, labores, insumos, maquinaria, personal y finanzas | `src/app/remoto/<módulo>/`, `src/infra/http/gestionApi.ts`, `src/domain/gestion.ts`, `src/models/gestion.ts` |
+| Diseño: paisaje, barra inferior, tarjetas | `src/components/Paisaje.tsx`, `BarraInferior.tsx`, `ui.tsx`, `src/theme/` |
+
+**Fotos:** el `fetch` de Expo 58 no acepta `{ uri, name, type }` en `FormData`. Se envía un `File` de `expo-file-system` (`incidenciasApi.ts`).
+
 ## Verificar
 
 ```bash
@@ -55,7 +65,8 @@ En la nube: `eas build -p android --profile preview` (APK) o `production` (AAB).
 
 - Emulador: `http://10.0.2.2:8080` (valor por defecto).
 - Teléfono real: `http://<IP-de-la-PC>:8080`, escrito en el login, con ambos en la misma red.
-- El backend necesita la migración `V14` (columna `version` de predio y parcela).
+- Por cable USB, sin abrir el backend a la red: `adb reverse tcp:8080 tcp:8080` y en el login `http://localhost:8080`.
+- El backend necesita la migración `V28` (columna `version` de predio y parcela).
 
 Solo el rol ADMINISTRADOR modifica predios y parcelas: la app oculta los botones, pero quien lo impide es Spring Security.
 
