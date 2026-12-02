@@ -11,6 +11,7 @@ export const bitacoraService = {
     return apiFetch<EntradaBitacora>(`/labores/${laborId}/bitacora`, {
       method: 'POST',
       body: JSON.stringify({ observacion }),
+      sinSenal: 'Nota de bitácora',
     });
   },
 

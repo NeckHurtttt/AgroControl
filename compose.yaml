@@ -14,10 +14,11 @@ services:
     environment:
       POSTGRES_DB: agrocontrol
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-    # 5433 para no chocar con un Postgres instalado en la PC (5432)
+      POSTGRES_PASSWORD: ${AGROCONTROL_DB_PASSWORD:-postgres}
+    # 5433 para no chocar con Postgres local (5432)
     ports:
-      - "${AGROCONTROL_DB_PORT:-5433}:5432"
+      # Solo esta PC: nadie de la red llega a la base
+      - "127.0.0.1:${AGROCONTROL_DB_PORT:-5433}:5432"
     volumes:
       - agrocontrol-db:/var/lib/postgresql/data
     healthcheck:
@@ -34,15 +35,30 @@ services:
     environment:
       AGROCONTROL_DB_URL: jdbc:postgresql://db:5432/agrocontrol
       AGROCONTROL_DB_USER: postgres
-      AGROCONTROL_DB_PASSWORD: postgres
-      # Cambiar en un despliegue real (mínimo 32 caracteres)
+      AGROCONTROL_DB_PASSWORD: ${AGROCONTROL_DB_PASSWORD:-postgres}
+      # iniciar.sh genera uno al azar en .env la primera vez (mínimo 32 caracteres)
       AGROCONTROL_JWT_SECRET: ${AGROCONTROL_JWT_SECRET:-agrocontrol-docker-clave-de-desarrollo-cambiar}
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
       AGROCONTROL_ADMIN_EMAIL: ${AGROCONTROL_ADMIN_EMAIL:-}
       AGROCONTROL_ADMIN_PASSWORD: ${AGROCONTROL_ADMIN_PASSWORD:-}
+      # Opcionales: panel de operador, asistente con IA y contacto VAPID de los avisos
+      AGROCONTROL_OPERADOR_TOKEN: ${AGROCONTROL_OPERADOR_TOKEN:-}
+      AGROCONTROL_VISITA_EMAIL: ${AGROCONTROL_VISITA_EMAIL:-}
+      AGROCONTROL_DEMO: ${AGROCONTROL_DEMO:-true}
+      AGROCONTROL_CORS_ORIGINS: ${AGROCONTROL_CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AGROCONTROL_PUSH_CONTACTO: ${AGROCONTROL_PUSH_CONTACTO:-mailto:avisos@agrocontrol.invalid}
     ports:
-      - "${AGROCONTROL_APP_PORT:-8080}:8080"
+      # Por defecto solo esta PC. Para mostrarlo en la red local: AGROCONTROL_BIND=0.0.0.0 en .env
+      - "${AGROCONTROL_BIND:-127.0.0.1}:${AGROCONTROL_APP_PORT:-8080}:8080"
     restart: unless-stopped
+    # Docker marca la app como "unhealthy" si deja de responder o pierde la base
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/api/health/listo"]
+      interval: 30s
+      timeout: 5s
+      start_period: 90s
+      retries: 3
 
 volumes:
   agrocontrol-db:

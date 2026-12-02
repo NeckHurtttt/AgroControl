@@ -6,6 +6,7 @@ import com.agrocontrol.rol.domain.exception.RolConUsuariosException;
 import com.agrocontrol.rol.domain.exception.RolNoEncontradoException;
 import com.agrocontrol.shared.domain.AccesoDenegadoException;
 import com.agrocontrol.shared.domain.ConflictoException;
+import com.agrocontrol.shared.domain.DemasiadosIntentosException;
 import com.agrocontrol.shared.domain.RecursoNoEncontradoException;
 import com.agrocontrol.usuario.domain.exception.EmailUsuarioDuplicadoException;
 import com.agrocontrol.usuario.domain.exception.UsuarioNoEncontradoException;
@@ -36,6 +37,11 @@ public class GlobalExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
     }
 
+    @ExceptionHandler(DemasiadosIntentosException.class)
+    public ProblemDetail demasiadosIntentos(DemasiadosIntentosException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+    }
+
     @ExceptionHandler(AccesoDenegadoException.class)
     public ProblemDetail accesoDenegado(AccesoDenegadoException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
@@ -58,6 +64,20 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ProblemDetail archivoMuyGrande(MaxUploadSizeExceededException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.PAYLOAD_TOO_LARGE, "La foto no puede pesar más de 5 MB");
+    }
+
+    @ExceptionHandler(com.agrocontrol.auth.dosfactores.DobleFactorService.CodigoRequeridoException.class)
+    public ProblemDetail codigoRequerido(RuntimeException ex) {
+        ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+        p.setProperty("requiereCodigo", true);
+        return p;
+    }
+
+    @ExceptionHandler(com.agrocontrol.auth.dosfactores.DobleFactorService.CodigoInvalidoException.class)
+    public ProblemDetail codigoInvalido(RuntimeException ex) {
+        ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+        p.setProperty("requiereCodigo", true);
+        return p;
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

@@ -12,6 +12,7 @@ import SalidasDelMes from '../components/SalidasDelMes';
 import { TriangleAlert } from 'lucide-react';
 import CategoriaIcono from '../components/CategoriaIcono';
 import CompraPanel from '../components/CompraPanel';
+import AlmacenesPanel from '../../almacen/AlmacenesPanel';
 import EquivalenciasPanel from '../components/EquivalenciasPanel';
 import ExportarBotones from '../../../components/ui/ExportarBotones';
 import { CATEGORIAS, type CategoriaInsumo, type Insumo } from '../models/Insumo';
@@ -39,6 +40,7 @@ export default function InsumosPage() {
   const [seleccionadoId, setSeleccionadoId] = useState<number | null>(null);
   const [editando, setEditando] = useState<Insumo | null>(null);
   const [comprando, setComprando] = useState(false);
+  const [verAlmacenes, setVerAlmacenes] = useState(false);
   const [conEquivalentes, setConEquivalentes] = useState<Insumo | null>(null);
   const [filtro, setFiltro] = useState<CategoriaInsumo | 'TODOS' | 'POR_AGOTARSE'>('TODOS');
   const [busqueda, setBusqueda] = useState('');
@@ -47,10 +49,10 @@ export default function InsumosPage() {
 
   // Se busca por id para que el panel muestre el stock actualizado después de recargar.
   const seleccionado = insumos.find((insumo) => insumo.id === seleccionadoId) ?? null;
-  const porAgotarse = insumos.filter((insumo) => insumo.porAgotarse || insumo.stockActual <= 0).length;
+  const porAgotarse = insumos.filter((insumo) => insumo.porAgotarse || (insumo.stockActual <= 0 && insumo.stockMinimo > 0)).length;
   const visibles = buscarInsumos(insumos, busqueda).filter((insumo) =>
     filtro === 'TODOS' ? true
-      : filtro === 'POR_AGOTARSE' ? insumo.porAgotarse || insumo.stockActual <= 0
+      : filtro === 'POR_AGOTARSE' ? insumo.porAgotarse || (insumo.stockActual <= 0 && insumo.stockMinimo > 0)
         : insumo.categoria === filtro);
   const categoriasConInsumos = CATEGORIAS.filter((c) => insumos.some((insumo) => insumo.categoria === c.valor));
 
@@ -73,14 +75,19 @@ export default function InsumosPage() {
         accion={
           puedeGestionar ? (
             <div className="table-actions">
+              <Button variant="secondary" type="button" onClick={() => setVerAlmacenes((prev) => !prev)}>Almacenes</Button>
               <Button variant="secondary" type="button" onClick={() => setComprando((prev) => !prev)}>Registrar compra</Button>
               <Button type="button" onClick={() => setMostrarFormulario((prev) => !prev)}>
                 {mostrarFormulario ? 'Cerrar formulario' : '+ Nuevo insumo'}
               </Button>
             </div>
-          ) : undefined
+          ) : <Button variant="secondary" type="button" onClick={() => setVerAlmacenes((prev) => !prev)}>Almacenes</Button>
         }
       />
+
+      {verAlmacenes && (
+        <AlmacenesPanel insumos={insumos} puedeGestionar={puedeGestionar} onCambio={recargar} onCerrar={() => setVerAlmacenes(false)} />
+      )}
 
       {puedeGestionar && mostrarFormulario && (
         <InsumoForm onGuardado={(nuevo) => setDatos((prev) => ({ ...prev, insumos: [...prev.insumos, nuevo] }))} />

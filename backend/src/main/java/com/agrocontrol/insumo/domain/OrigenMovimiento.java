@@ -4,5 +4,6 @@ public enum OrigenMovimiento {
     MANUAL,
     CONSUMO,
     ANULACION,
-    AJUSTE
+    AJUSTE,
+    TRASPASO
 }

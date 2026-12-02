@@ -51,6 +51,7 @@ export const incidenciaService = {
     return apiFetch<Incidencia>('/incidencias', {
       method: 'POST',
       body: JSON.stringify(data),
+      sinSenal: 'Incidencia',
     });
   },
 };

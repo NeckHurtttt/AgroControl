@@ -10,11 +10,12 @@ public final class ConsumoLaborPersistenceMapper {
 
     public static ConsumoLabor toDomain(ConsumoLaborJpaEntity entity) {
         return ConsumoLabor.reconstruir(entity.getId(), entity.getLaborId(), entity.getInsumoId(), entity.getCantidad(),
-                                        entity.getFecha(), entity.getAnulacion().aDominio());
+                                        entity.getFecha(), entity.getAnulacion().aDominio(),
+                                        entity.getClaveIdempotencia());
     }
 
     public static ConsumoLaborJpaEntity toEntity(ConsumoLabor c) {
         return new ConsumoLaborJpaEntity(c.getId(), c.getLaborId(), c.getInsumoId(), c.getCantidad(), c.getFecha(),
-                                         AnulacionEmbeddable.desde(c.getAnulacion()));
+                                         AnulacionEmbeddable.desde(c.getAnulacion()), c.getClaveIdempotencia());
     }
 }

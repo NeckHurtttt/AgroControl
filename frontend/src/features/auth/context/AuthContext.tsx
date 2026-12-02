@@ -35,8 +35,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => controller.abort();
   }, []);
 
-  const iniciarSesion = useCallback(async (email: string, password: string) => {
-    const nueva = await authService.login(email, password);
+  const iniciarSesion = useCallback(async (email: string, password: string, codigo?: string) => {
+    const nueva = await authService.login(email, password, codigo);
     guardarSesion(nueva);
     setSesion(nueva);
     return nueva;

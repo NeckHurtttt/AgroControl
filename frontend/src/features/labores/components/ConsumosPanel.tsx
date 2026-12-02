@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import MotivoDialog from '../../../components/ui/MotivoDialog';
 import { useCarga } from '../../../hooks/useCarga';
 import { formatCantidad, formatFecha, validarCantidadPositiva } from '../../../utils/formato';
@@ -7,6 +7,12 @@ import { useSesion } from '../../auth/context/useAuth';
 import type { ConsumoLabor, Labor } from '../models/Labor';
 import { laborService } from '../services/laborService';
 import Button from '../../../components/ui/Button';
+
+// crypto.randomUUID solo existe en HTTPS o localhost; por IP de la red local se usa el respaldo
+function nuevaClave(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+}
 
 interface ConsumosPanelProps {
   labor: Labor;
@@ -30,6 +36,8 @@ export default function ConsumosPanel({ labor, insumos, puedeRegistrar, puedeAnu
   const [errorForm, setErrorForm] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [anulando, setAnulando] = useState<ConsumoLabor | null>(null);
+  // Una clave por consumo: si falla la red y se reintenta con los mismos datos, se reusa
+  const envio = useRef<{ firma: string; clave: string } | null>(null);
 
   const anular = async (motivo: string) => {
     if (!anulando) return;
@@ -51,11 +59,16 @@ export default function ConsumosPanel({ labor, insumos, puedeRegistrar, puedeAnu
     try {
       setSubmitting(true);
       setErrorForm('');
+      const firma = `${labor.id}|${insumoId}|${Number(cantidad)}`;
+      if (envio.current?.firma !== firma) {
+        envio.current = { firma, clave: nuevaClave() };
+      }
       const nuevo = await laborService.registrarConsumo(labor.id, {
         insumoId: Number(insumoId),
         cantidad: Number(cantidad),
-      });
-      setConsumos((prev) => [...prev, nuevo]);
+      }, envio.current.clave);
+      envio.current = null;
+      setConsumos((prev) => (prev.some((c) => c.id === nuevo.id) ? prev : [...prev, nuevo]));
       setCantidad('');
       onConsumoRegistrado();
     } catch (err) {

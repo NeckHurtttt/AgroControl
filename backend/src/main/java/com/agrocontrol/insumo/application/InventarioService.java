@@ -153,6 +153,26 @@ public class InventarioService {
     @Auditable(entidad = "CONSUMO_LABOR", accion = "REGISTRAR")
     @Transactional
     public ConsumoLabor registrarConsumo(Long laborId, Long insumoId, BigDecimal cantidad, Long usuarioId) {
+        return registrarConsumo(laborId, insumoId, cantidad, usuarioId, null);
+    }
+
+    // Con clave: si el celular reintenta el mismo envío, se devuelve el consumo ya guardado sin descontar de nuevo.
+    // Dos reintentos simultáneos chocan con el índice único y el segundo recibe 409.
+    @Auditable(entidad = "CONSUMO_LABOR", accion = "REGISTRAR")
+    @Transactional
+    public ConsumoLabor registrarConsumo(Long laborId, Long insumoId, BigDecimal cantidad, Long usuarioId,
+                                         String claveIdempotencia) {
+        if (claveIdempotencia != null) {
+            var previo = consumoRepository.buscarPorClaveIdempotencia(claveIdempotencia);
+            if (previo.isPresent()) {
+                ConsumoLabor c = previo.get();
+                if (!c.getLaborId().equals(laborId) || !c.getInsumoId().equals(insumoId)
+                        || c.getCantidad().compareTo(cantidad) != 0) {
+                    throw new ConflictoException("La clave de envío ya se usó para otro consumo");
+                }
+                return c;
+            }
+        }
         Labor labor = obtenerLabor(laborId);
         boolean campanaCerrada = campanaRepository.buscarPorId(labor.getCampanaId())
                 .map(campana -> campana.estaCerrada()).orElse(false);
@@ -166,7 +186,7 @@ public class InventarioService {
         verificarUsuario(usuarioId);
         insumo.registrarSalida(cantidad);
         insumoRepository.guardar(insumo);
-        ConsumoLabor consumo = consumoRepository.guardar(new ConsumoLabor(null, laborId, insumoId, cantidad));
+        ConsumoLabor consumo = consumoRepository.guardar(new ConsumoLabor(null, laborId, insumoId, cantidad, claveIdempotencia));
         String motivo = "Consumo en labor " + labor.getId() + " (" + labor.getTipo() + ")";
         movimientoRepository.guardar(MovimientoInsumo.deConsumo(insumoId, cantidad, motivo, usuarioId, consumo.getId()));
         return consumo;

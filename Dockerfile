@@ -15,5 +15,9 @@ FROM eclipse-temurin:21-jre
 ENV TZ=America/La_Paz
 WORKDIR /app
 COPY --from=build /app/backend/target/AgroControl-1.0-SNAPSHOT.jar app.jar
+# Sin root: si alguien explotara la app, no controla el contenedor
+RUN useradd --system --uid 10001 agro && chown agro /app
+USER agro
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Usa hasta el 75 % de la memoria que le dé el servidor (VPS chicos de 1-2 GB)
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]

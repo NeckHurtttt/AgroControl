@@ -42,6 +42,18 @@ public class AuthService {
         return new Sesion(generadorToken.generar(usuario, rol), usuario, rol);
     }
 
+    /**
+     * Sesión de la estancia de ejemplo para quien llega a la página de venta, sin contraseña.
+     * Solo sirve para un usuario SUPERVISOR activo (mira casi todo, no administra nada).
+     */
+    @Transactional(readOnly = true)
+    public Optional<Sesion> sesionDeVisita(String email) {
+        return usuarioRepository.buscarPorEmail(email.trim())
+                .filter(Usuario::isActivo)
+                .filter(u -> "SUPERVISOR".equals(nombreRol(u)))
+                .map(u -> new Sesion(generadorToken.generar(u, "SUPERVISOR"), u, "SUPERVISOR"));
+    }
+
     @Transactional(readOnly = true)
     public Sesion sesionActual(Long usuarioId, String token) {
         Usuario usuario = usuarioRepository.buscarPorId(usuarioId)

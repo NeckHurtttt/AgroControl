@@ -13,14 +13,17 @@ public class ConsumoLabor {
     private BigDecimal cantidad;
     private LocalDateTime fecha = LocalDateTime.now();
     private Anulacion anulacion;
+    // La pone el celular para que un reintento sin señal no descuente stock dos veces
+    private String claveIdempotencia;
 
     private ConsumoLabor() {
     }
 
     // Rehidrata un registro ya guardado (lo usa el mapper de persistencia): no repite las validaciones de alta.
     public static ConsumoLabor reconstruir(Long id, Long laborId, Long insumoId, BigDecimal cantidad,
-                                           LocalDateTime fecha, Anulacion anulacion) {
+                                           LocalDateTime fecha, Anulacion anulacion, String claveIdempotencia) {
         ConsumoLabor c = new ConsumoLabor();
+        c.claveIdempotencia = claveIdempotencia;
         c.id = id;
         c.laborId = laborId;
         c.insumoId = insumoId;
@@ -31,6 +34,14 @@ public class ConsumoLabor {
     }
 
     public ConsumoLabor(Long id, Long laborId, Long insumoId, BigDecimal cantidad) {
+        this(id, laborId, insumoId, cantidad, null);
+    }
+
+    public ConsumoLabor(Long id, Long laborId, Long insumoId, BigDecimal cantidad, String claveIdempotencia) {
+        if (claveIdempotencia != null && (claveIdempotencia.isBlank() || claveIdempotencia.length() > 64)) {
+            throw new IllegalArgumentException("La clave de idempotencia debe tener entre 1 y 64 caracteres");
+        }
+        this.claveIdempotencia = claveIdempotencia;
         if (laborId == null) {
             throw new IllegalArgumentException("El consumo debe estar asociado a una labor");
         }
@@ -61,4 +72,5 @@ public class ConsumoLabor {
     public BigDecimal getCantidad() { return cantidad; }
     public LocalDateTime getFecha() { return fecha; }
     public Anulacion getAnulacion() { return anulacion; }
+    public String getClaveIdempotencia() { return claveIdempotencia; }
 }

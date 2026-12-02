@@ -22,7 +22,8 @@ public record MovimientoResponse(
         Long anuladoPor,
         LocalDateTime anuladoEn,
         String proveedor,
-        String numeroFactura
+        String numeroFactura,
+        BigDecimal precioUnitarioBs
 ) {
     public static MovimientoResponse desde(MovimientoInsumo movimiento) {
         Anulacion anulacion = movimiento.getAnulacion();
@@ -40,7 +41,8 @@ public record MovimientoResponse(
                 anulacion == null ? null : anulacion.usuarioId(),
                 anulacion == null ? null : anulacion.fecha(),
                 movimiento.getDocumento().proveedor(),
-                movimiento.getDocumento().numeroFactura()
+                movimiento.getDocumento().numeroFactura(),
+                movimiento.getDocumento().precioUnitarioBs()
         );
     }
 }

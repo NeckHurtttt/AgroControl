@@ -19,6 +19,7 @@ interface LaborTableProps {
   onReabrir?: (labor: Labor) => void;
   onInsumos: (labor: Labor) => void;
   onBitacora: (labor: Labor) => void;
+  onOrden?: (labor: Labor) => void;
   onAsignar?: (labor: Labor) => void;
   // Nombres de los operarios por labor; si no viene, no se muestra la columna
   asignados?: Map<number, string[]>;
@@ -34,6 +35,7 @@ export default function LaborTable({
   onCancelar,
   onReabrir,
   onInsumos,
+  onOrden,
   onBitacora,
   onAsignar,
   asignados,
@@ -91,6 +93,7 @@ export default function LaborTable({
                       {onReabrir && labor.estado === 'EJECUTADA' && (
                         <Button variant="secondary" size="sm" type="button" onClick={() => onReabrir(labor)}>Reabrir</Button>
                       )}
+                      {onOrden && <Button variant="secondary" size="sm" type="button" onClick={() => onOrden(labor)}>Orden</Button>}
                       <Button variant="secondary" size="sm" type="button" onClick={() => onInsumos(labor)}>Insumos</Button>
                       <Button variant="secondary" size="sm" type="button" onClick={() => onBitacora(labor)}>Bitácora</Button>
                     </div>

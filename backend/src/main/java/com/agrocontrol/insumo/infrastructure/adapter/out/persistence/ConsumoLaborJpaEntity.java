@@ -36,11 +36,15 @@ public class ConsumoLaborJpaEntity {
     @Embedded
     private AnulacionEmbeddable anulacion;
 
+    @Column(name = "clave_idempotencia", length = 64, updatable = false)
+    private String claveIdempotencia;
+
     protected ConsumoLaborJpaEntity() {
     }
 
     public ConsumoLaborJpaEntity(Long id, Long laborId, Long insumoId, BigDecimal cantidad, LocalDateTime fecha,
-                                 AnulacionEmbeddable anulacion) {
+                                 AnulacionEmbeddable anulacion, String claveIdempotencia) {
+        this.claveIdempotencia = claveIdempotencia;
         this.id = id;
         this.laborId = laborId;
         this.insumoId = insumoId;
@@ -55,4 +59,5 @@ public class ConsumoLaborJpaEntity {
     public BigDecimal getCantidad() { return cantidad; }
     public LocalDateTime getFecha() { return fecha; }
     public AnulacionEmbeddable getAnulacion() { return anulacion; }
+    public String getClaveIdempotencia() { return claveIdempotencia; }
 }

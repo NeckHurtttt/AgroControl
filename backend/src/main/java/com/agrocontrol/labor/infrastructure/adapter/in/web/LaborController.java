@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -111,10 +112,11 @@ public class LaborController {
     @PostMapping("/{id}/consumos")
     public ResponseEntity<ConsumoResponse> registrarConsumo(@PathVariable Long id,
                                                             @Valid @RequestBody RegistrarConsumoRequest request,
-                                                            @AuthenticationPrincipal Jwt jwt) {
+                                                            @AuthenticationPrincipal Jwt jwt,
+                                                            @RequestHeader(value = "Idempotency-Key", required = false) String clave) {
         verificarOperario(id, jwt);
         return ResponseEntity.status(HttpStatus.CREATED).body(ConsumoResponse.desde(
-                inventarioService.registrarConsumo(id, request.insumoId(), request.cantidad(), UsuarioAutenticado.id(jwt))));
+                inventarioService.registrarConsumo(id, request.insumoId(), request.cantidad(), UsuarioAutenticado.id(jwt), clave)));
     }
 
     @PostMapping("/{laborId}/consumos/{id}/anular")

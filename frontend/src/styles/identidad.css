@@ -243,8 +243,22 @@ rect.v-linea { fill: var(--color-border-strong); stroke: none; }
   .rueda__centro span { font-size: 0.72rem; }
 }
 
-/* En oscuro el enlace activo no puede ser "superficie + color de la barra" (quedan iguales) */
-:root[data-theme="dark"] .sidebar__link--active, :root[data-theme="dark"] .sidebar__link--active:hover { background: var(--color-primary-soft); color: var(--color-primary-text); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .sidebar__link--active, :root:not([data-theme="light"]) .sidebar__link--active:hover { background: var(--color-primary-soft); color: var(--color-primary-text); }
-}
+/* Botón Opinar */
+.opinar { display: grid; gap: 14px; }
+.opinar label { display: grid; gap: 6px; font-weight: 600; }
+.opinar textarea { width: 100%; resize: vertical; font: inherit; padding: 10px 12px; border-radius: var(--radius-input); border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text); }
+.opinar__tipos { display: flex; flex-wrap: wrap; gap: 8px; }
+.opinar__tipo { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text-subtle); font: inherit; font-weight: 600; cursor: pointer; }
+.opinar__tipo--activo { border-color: var(--color-primary); background: var(--color-primary-soft); color: var(--color-primary-text); }
+.opinar__pie { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.opinar__gracias { font-size: 1.05rem; margin: 0; }
+
+/* Panel de operador */
+.operador__pestanas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.operador__cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; margin-bottom: 16px; }
+.operador__barra { display: block; height: 8px; min-width: 4px; border-radius: 999px; background: var(--color-primary); }
+.operador__comentarios { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 12px; }
+.operador__comentario { padding: 16px; display: grid; gap: 6px; }
+.operador__comentario p { margin: 0; }
+.operador__comentario--leido { opacity: .6; }
+.operador__texto { white-space: pre-wrap; }

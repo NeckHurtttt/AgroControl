@@ -1,0 +1,41 @@
+# Servidor real (VPS) con https. Se suma a compose.yaml:
+#   en .env:  COMPOSE_FILE=compose.yaml:compose.prod.yaml
+#   después:  docker compose up -d --build   (respaldar.sh y restaurar.sh también lo usan)
+# Guía completa en despliegue/README.md
+services:
+  db:
+    environment:
+      # Sin valor por defecto: si falta en .env, no arranca
+      POSTGRES_PASSWORD: ${AGROCONTROL_DB_PASSWORD:?Falta AGROCONTROL_DB_PASSWORD en .env}
+    # La base no se publica: solo la ve la app por la red interna
+    ports: !reset []
+
+  app:
+    environment:
+      AGROCONTROL_DB_PASSWORD: ${AGROCONTROL_DB_PASSWORD:?Falta AGROCONTROL_DB_PASSWORD en .env}
+      AGROCONTROL_JWT_SECRET: ${AGROCONTROL_JWT_SECRET:?Falta AGROCONTROL_JWT_SECRET en .env}
+      # Sin datos de ejemplo ni usuarios demo; crea el primer administrador
+      SPRING_PROFILES_ACTIVE: produccion
+      AGROCONTROL_ADMIN_EMAIL: ${AGROCONTROL_ADMIN_EMAIL:?Falta AGROCONTROL_ADMIN_EMAIL en .env}
+      AGROCONTROL_ADMIN_PASSWORD: ${AGROCONTROL_ADMIN_PASSWORD:?Falta AGROCONTROL_ADMIN_PASSWORD en .env}
+    # Solo Caddy entra a la app
+    ports: !reset []
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      AGROCONTROL_DOMINIO: ${AGROCONTROL_DOMINIO:?Falta AGROCONTROL_DOMINIO en .env}
+    volumes:
+      - ./despliegue/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-datos:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-datos:
+  caddy-config:

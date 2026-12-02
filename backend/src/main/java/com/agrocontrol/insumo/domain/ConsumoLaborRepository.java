@@ -7,4 +7,5 @@ public interface ConsumoLaborRepository {
     ConsumoLabor guardar(ConsumoLabor consumo);
     Optional<ConsumoLabor> buscarConsumoParaActualizar(Long id);
     List<ConsumoLabor> listarPorLabor(Long laborId);
+    Optional<ConsumoLabor> buscarPorClaveIdempotencia(String clave);
 }

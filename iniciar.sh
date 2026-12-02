@@ -13,6 +13,12 @@ if ! docker info >/dev/null 2>&1; then
   exit 1
 fi
 
+# Primera vez: secreto JWT propio de esta PC (nadie más puede firmar tokens)
+if [ ! -f .env ] || ! grep -q '^AGROCONTROL_JWT_SECRET=' .env; then
+  echo "AGROCONTROL_JWT_SECRET=$(head -c 48 /dev/urandom | base64 | tr -d '/+=\n' | head -c 64)" >> .env
+  echo "Se creó .env con un secreto nuevo (no lo subas a GitHub)."
+fi
+
 echo "Preparando AgroControl (la primera vez tarda unos minutos)..."
 docker compose up -d --build
 

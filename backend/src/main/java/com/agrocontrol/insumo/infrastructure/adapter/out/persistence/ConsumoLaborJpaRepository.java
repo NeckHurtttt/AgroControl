@@ -11,6 +11,8 @@ import java.util.Optional;
 public interface ConsumoLaborJpaRepository extends JpaRepository<ConsumoLaborJpaEntity, Long> {
     List<ConsumoLaborJpaEntity> findByLaborIdOrderByFechaAsc(Long laborId);
 
+    Optional<ConsumoLaborJpaEntity> findByClaveIdempotencia(String claveIdempotencia);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from ConsumoLaborJpaEntity c where c.id = :id")
     Optional<ConsumoLaborJpaEntity> findByIdParaActualizar(Long id);

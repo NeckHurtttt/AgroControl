@@ -21,9 +21,23 @@ public record RegistrarCompraRequest(
         String proveedor,
 
         @Size(max = 40, message = "La factura admite como máximo 40 caracteres.")
-        String numeroFactura
+        String numeroFactura,
+
+        @DecimalMin(value = "0", message = "El precio no puede ser negativo.")
+        @Digits(integer = 10, fraction = 4, message = "El precio admite 10 enteros y 4 decimales.")
+        BigDecimal precioUnitarioBs,
+
+        Long almacenId,
+
+        @Size(max = 40, message = "El lote admite como máximo 40 caracteres.")
+        String lote,
+
+        java.time.LocalDate vencimiento,
+
+        // A crédito: fecha en que vence el pago al proveedor (crea una cuenta por pagar; requiere precio)
+        java.time.LocalDate pagoVence
 ) {
     public DocumentoCompra documento() {
-        return new DocumentoCompra(proveedor, numeroFactura);
+        return new DocumentoCompra(proveedor, numeroFactura, precioUnitarioBs);
     }
 }

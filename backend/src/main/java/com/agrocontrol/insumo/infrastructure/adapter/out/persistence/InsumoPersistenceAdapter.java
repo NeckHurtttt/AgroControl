@@ -93,6 +93,11 @@ public class InsumoPersistenceAdapter implements InsumoRepository, MovimientoIns
     }
 
     @Override
+    public Optional<ConsumoLabor> buscarPorClaveIdempotencia(String clave) {
+        return consumoJpaRepository.findByClaveIdempotencia(clave).map(ConsumoLaborPersistenceMapper::toDomain);
+    }
+
+    @Override
     public List<ConsumoLabor> listarPorLabor(Long laborId) {
         return consumoJpaRepository.findByLaborIdOrderByFechaAsc(laborId)
                 .stream().map(ConsumoLaborPersistenceMapper::toDomain).toList();

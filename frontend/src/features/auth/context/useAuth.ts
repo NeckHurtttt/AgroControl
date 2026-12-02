@@ -4,7 +4,7 @@ import type { Accion, Seccion } from '../permisos';
 
 export interface AuthContextValue {
   sesion: Sesion | null;
-  iniciarSesion: (email: string, password: string) => Promise<Sesion>;
+  iniciarSesion: (email: string, password: string, codigo?: string) => Promise<Sesion>;
   cerrarSesion: () => void;
   actualizarSesion: (sesion: Sesion) => void;
   puede: (accion: Accion) => boolean;

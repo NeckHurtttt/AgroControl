@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import AvisoConexion from '../components/common/AvisoConexion';
+import AvisoPrueba from '../features/empresa/AvisoPrueba';
 import AvisoSinGuardar from '../components/common/AvisoSinGuardar';
 import Header from '../components/common/Header';
 import Sidebar from '../components/common/Sidebar';
@@ -12,6 +13,7 @@ import { etiquetarTablas } from '../shared/utils/etiquetarTablas';
 import { useModoNav } from '../shared/navegacion/modo';
 import { useAuth } from '../features/auth/context/useAuth';
 import { precargarPaginas } from '../routes/paginas';
+import { registrarVisita } from '../features/opinion/registrarVisita';
 
 export default function MainLayout() {
   const { sesion, puedeVer } = useAuth();
@@ -28,6 +30,7 @@ export default function MainLayout() {
     window.addEventListener('agrocontrol:rueda', abrir);
     return () => window.removeEventListener('agrocontrol:rueda', abrir);
   }, []);
+  useEffect(() => { if (rol) registrarVisita(pathname); }, [pathname, rol]);
   // Al cambiar de pantalla, arriba de todo (en celular se nota)
   useEffect(() => { contenido.current?.scrollTo?.({ top: 0 }); window.scrollTo?.({ top: 0 }); }, [pathname]);
 
@@ -38,6 +41,7 @@ export default function MainLayout() {
         <Header />
         {modo === 'tarjetas' && <BarraTarjetas />}
         <AvisoConexion />
+        <AvisoPrueba />
         <main className="app-content" ref={contenido}>
           <Suspense fallback={<div className="state-card">Cargando...</div>}>
             <div key={pathname} className="pantalla-entrada"><Outlet /></div>

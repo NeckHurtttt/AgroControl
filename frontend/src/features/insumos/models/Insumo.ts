@@ -59,6 +59,7 @@ export interface MovimientoInsumo {
   anuladoEn: string | null;
   proveedor: string | null;
   numeroFactura: string | null;
+  precioUnitarioBs?: number | null;
 }
 
 // Un consumo se anula desde su labor y una reversión no se revierte.

@@ -64,13 +64,16 @@ public class MovimientoInsumoJpaEntity {
     @Column(name = "numero_factura", length = 40)
     private String numeroFactura;
 
+    @Column(name = "precio_unitario_bs", precision = 14, scale = 4)
+    private BigDecimal precioUnitarioBs;
+
     protected MovimientoInsumoJpaEntity() {
     }
 
     public MovimientoInsumoJpaEntity(Long id, Long insumoId, TipoMovimiento tipo, BigDecimal cantidad, String motivo,
                                      Long usuarioId, LocalDateTime fecha, AnulacionEmbeddable anulacion,
                                      OrigenMovimiento origen, Long consumoId, Long movimientoAnuladoId,
-                                     String proveedor, String numeroFactura) {
+                                     String proveedor, String numeroFactura, BigDecimal precioUnitarioBs) {
         this.id = id;
         this.insumoId = insumoId;
         this.tipo = tipo;
@@ -84,11 +87,13 @@ public class MovimientoInsumoJpaEntity {
         this.movimientoAnuladoId = movimientoAnuladoId;
         this.proveedor = proveedor;
         this.numeroFactura = numeroFactura;
+        this.precioUnitarioBs = precioUnitarioBs;
     }
 
     public Long getId() { return id; }
     public String getProveedor() { return proveedor; }
     public String getNumeroFactura() { return numeroFactura; }
+    public BigDecimal getPrecioUnitarioBs() { return precioUnitarioBs; }
     public Long getInsumoId() { return insumoId; }
     public TipoMovimiento getTipo() { return tipo; }
     public BigDecimal getCantidad() { return cantidad; }

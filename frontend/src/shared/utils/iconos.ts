@@ -4,6 +4,7 @@ import {
   ClipboardPlus, Clock, Eraser, FlaskConical, Flag, Fuel, Grid2x2, Hand, House, Inbox, Layers, Leaf, LandPlot, LogIn,
   LogOut, Moon, Package, PackageX, Pencil, Play, Plus, RotateCw, Save, ScrollText, SearchX, ShieldCheck, SprayCan,
   Sprout, Tractor, Trash2, TrendingUp, TriangleAlert, UserPlus, UserX, Users, Warehouse, Wheat, Wrench, X, Droplets,
+  Cog, HardHat, Landmark, Map as MapIcon, CloudSun, FileSpreadsheet,
   type LucideIcon,
 } from 'lucide-react';
 import type { Seccion } from '../../features/auth/permisos';
@@ -22,6 +23,12 @@ export const ICONO_SECCION: Record<Seccion, LucideIcon> = {
   insumos: Warehouse,
   cosechas: Wheat,
   incidencias: TriangleAlert,
+  maquinaria: Cog,
+  personal: HardHat,
+  finanzas: Landmark,
+  mapa: MapIcon,
+  clima: CloudSun,
+  importar: FileSpreadsheet,
   usuarios: Users,
   auditoria: ScrollText,
 };

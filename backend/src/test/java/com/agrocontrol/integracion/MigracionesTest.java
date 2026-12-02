@@ -127,7 +127,7 @@ class MigracionesTest {
         assertThat(jdbc.queryForObject("SELECT estado FROM agrocontrol.labor WHERE id_labor = ?", String.class, asignada))
                 .isEqualTo("ASIGNADA");
         assertThat(jdbc.queryForObject("""
-                SELECT m.cantidad = i.stock_actual
+                SELECT m.cantidad = i.stock_actual + 600 -- V16 (demo de costos) siembra 600 kg
                 FROM agrocontrol.movimiento_insumo m JOIN agrocontrol.insumo i USING (id_insumo)
                 WHERE i.nombre = 'Semilla de soya certificada' AND m.motivo = 'Saldo inicial' AND m.origen = 'AJUSTE'""",
                 Boolean.class)).isTrue();

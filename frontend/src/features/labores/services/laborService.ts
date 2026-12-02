@@ -21,13 +21,14 @@ export const laborService = {
   },
 
   iniciar(id: number): Promise<Labor> {
-    return apiFetch<Labor>(`/labores/${id}/iniciar`, { method: 'POST' });
+    return apiFetch<Labor>(`/labores/${id}/iniciar`, { method: 'POST', sinSenal: 'Inicio de labor' });
   },
 
   ejecutar(id: number, fechaEjecucion: string): Promise<Labor> {
     return apiFetch<Labor>(`/labores/${id}/ejecutar`, {
       method: 'POST',
       body: JSON.stringify({ fechaEjecucion }),
+      sinSenal: 'Labor ejecutada',
     });
   },
 
@@ -74,10 +75,13 @@ export const laborService = {
     return apiFetch<ConsumoLabor[]>(`/labores/${laborId}/consumos`, { signal });
   },
 
-  registrarConsumo(laborId: number, data: ConsumoRequest): Promise<ConsumoLabor> {
+  // claveEnvio: la misma en cada reintento del mismo consumo, así el servidor no descuenta stock dos veces
+  registrarConsumo(laborId: number, data: ConsumoRequest, claveEnvio?: string): Promise<ConsumoLabor> {
     return apiFetch<ConsumoLabor>(`/labores/${laborId}/consumos`, {
       method: 'POST',
       body: JSON.stringify(data),
+      headers: claveEnvio ? { 'Idempotency-Key': claveEnvio } : undefined,
+      sinSenal: 'Consumo de insumo',
     });
   },
 };

@@ -1,11 +1,13 @@
-import { LogOut, Moon, Search, ShieldCheck, Sprout, Sun, SunMoon } from 'lucide-react';
+import { LogOut, Moon, Search, ShieldCheck, Smartphone, Sprout, Sun, SunMoon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import CambiarPasswordForm from '../../features/auth/components/CambiarPasswordForm';
+import DobleFactorPanel from '../../features/auth/components/DobleFactorPanel';
 import { useAuth } from '../../features/auth/context/useAuth';
 import { NOMBRE_ROL } from '../../features/auth/permisos';
 import Modal from '../ui/Modal';
 import SelectorModo from '../navegacion/SelectorModo';
+import BotonOpinar from '../../features/opinion/BotonOpinar';
 import { abrirBuscador } from '../../shared/navegacion/eventos';
 import { aplicarTema, temaGuardado, type Tema } from '../../shared/tema/tema';
 import { useModoNav } from '../../shared/navegacion/modo';
@@ -43,7 +45,11 @@ export default function Header() {
           <button type="button" className="topbar__buscador" onClick={abrirBuscador} aria-label="Buscar sección (Ctrl+K)">
             <Search size={17} aria-hidden /><span>Buscar sección…</span><kbd>Ctrl K</kbd>
           </button>
+          <Link to="/campo" className="topbar__icono topbar__campo" title="AgroControl Campo: modo celular para el lote" aria-label="Abrir AgroControl Campo">
+            <Smartphone size={18} aria-hidden />
+          </Link>
           <SelectorModo />
+          <BotonOpinar />
           <button type="button" className="topbar__icono" title={NOMBRE_TEMA[tema]} aria-label={NOMBRE_TEMA[tema]}
             onClick={() => { const t = siguiente[tema]; aplicarTema(t); setTema(t); }}>
             <IconoTema size={18} aria-hidden />
@@ -56,15 +62,16 @@ export default function Header() {
             {menu && (
               <div className="topbar__menu" role="menu">
                 <p><strong>{sesion.nombreCompleto}</strong><small>{sesion.email}</small></p>
-                <button type="button" role="menuitem" onClick={() => { setMenu(false); setSeguridad(true); }}><ShieldCheck size={16} aria-hidden /> Cambiar contraseña</button>
+                <button type="button" role="menuitem" onClick={() => { setMenu(false); setSeguridad(true); }}><ShieldCheck size={16} aria-hidden /> Contraseña y seguridad</button>
                 <button type="button" role="menuitem" onClick={() => { cerrarSesion(); navigate('/login', { replace: true }); }}><LogOut size={16} aria-hidden /> Salir</button>
               </div>
             )}
           </div>
         </div>
       )}
-      <Modal open={seguridad} title="Cambiar contraseña" onClose={() => setSeguridad(false)}>
+      <Modal open={seguridad} title="Seguridad de la cuenta" onClose={() => setSeguridad(false)}>
         <CambiarPasswordForm onListo={() => setSeguridad(false)} onCancelar={() => setSeguridad(false)} />
+        <DobleFactorPanel />
       </Modal>
     </header>
   );

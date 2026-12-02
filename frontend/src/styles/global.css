@@ -557,3 +557,97 @@ button, input, select, textarea { font: inherit; }
 @media print {
   .aviso-conexion { display: none; }
 }
+
+/* Costos de campaña */
+.costos-panel { display: grid; gap: 1rem; }
+.costos-panel .stat-card { align-items: flex-start; }
+.costos-panel .stat-card strong { font-size: 1.4rem; }
+.costos-panel .stat-card small { display: block; margin-top: 0.2rem; font-size: 0.8rem; }
+.costo-tarjeta--ok strong { color: var(--color-success-text); }
+.costo-tarjeta--alerta strong { color: var(--color-danger); }
+.costos-equilibrio { margin: 0; padding: 0.75rem 1rem; border-radius: var(--radius-input); background: var(--color-info-bg); color: var(--color-info-text); }
+.costos-precio { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; }
+.costos-precio label { display: grid; gap: 0.25rem; }
+.data-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.costos-panel .data-table { min-width: 0; }
+
+/* Prueba gratis */
+.aviso-prueba { padding: 0.5rem 1.5rem; font-size: 0.9rem; background: var(--color-info-bg); color: var(--color-info-text); border-bottom: 1px solid var(--color-border); }
+.aviso-prueba--vencida { background: var(--color-warning-bg); color: var(--color-warning-text); }
+
+/* Maquinaria, personal y presupuesto */
+.acciones { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.fila-inactiva { opacity: 0.55; }
+.tabla-compacta { min-width: 0; }
+.tabla-compacta th, .tabla-compacta td { padding: 0.6rem 0.75rem; }
+.texto-alerta { color: var(--color-danger); font-weight: 600; }
+.input-num { width: 9rem; text-align: right; }
+
+/* Almacenes, recetas y órdenes de trabajo */
+.aviso-lotes { padding: 0.75rem 1rem; border-radius: var(--radius-input); background: var(--color-warning-bg); color: var(--color-warning-text); }
+.aviso-lotes ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
+.almacen-forms { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.lista-recetas { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.lista-recetas li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--color-divider); }
+.span-2 { grid-column: 1 / -1; }
+.orden-instrucciones { white-space: pre-wrap; padding: 0.75rem 1rem; border-left: 3px solid var(--color-primary); background: var(--color-surface); }
+.pad-firma canvas { width: 100%; max-width: 600px; height: auto; aspect-ratio: 600 / 180; border: 1px dashed var(--color-border-strong); border-radius: var(--radius-input); background: #fff; touch-action: none; display: block; }
+.firma-imagen { display: block; max-width: 300px; margin-top: 0.5rem; background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius-input); }
+@media print {
+  .sidebar, .topbar, .aviso-prueba, .aviso-conexion, .no-imprimir, .page-heading, .filters-bar, .table-card, .pagination { display: none !important; }
+  .app-shell { display: block; }
+  .orden-trabajo { box-shadow: none; border: none; }
+}
+.orden-trabajo { display: grid; gap: 0.75rem; }
+.orden-trabajo .status-badge { margin-left: 0.5rem; }
+
+/* Finanzas y reporte */
+.pestanas { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.reporte { display: grid; gap: 1rem; max-width: 900px; }
+.reporte h1 { margin: 0.2rem 0; }
+.reporte h2 { margin: 0.5rem 0 0; font-size: 1.1rem; }
+.reporte__cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem; }
+.reporte__cifras div { padding: 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-input); background: var(--color-surface); }
+.reporte__cifras span { display: block; font-size: 0.8rem; color: var(--color-text-muted); }
+.reporte__pie { font-size: 0.8rem; }
+@media print { .reporte { max-width: none; } .reporte .data-table { min-width: 0; } .reporte__cifras div { break-inside: avoid; } }
+
+/* Mapa y clima */
+.mapa { height: min(70vh, 640px); border-radius: var(--radius-lg); border: 1px solid var(--color-border); z-index: 0; }
+.mapa-herramientas { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end; }
+.mapa-herramientas label { display: grid; gap: 0.25rem; }
+.mapa-herramientas label.check { display: flex; align-items: center; gap: 0.4rem; }
+.boton-archivo { cursor: pointer; padding: 0.55rem 0.9rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-input); background: var(--color-surface); font-weight: 600; }
+.boton-archivo input { display: none; }
+.leyenda-mapa { display: flex; flex-wrap: wrap; gap: 1rem; }
+.leyenda-mapa i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; }
+.leyenda-mapa i.circulo { border-radius: 50%; border: 1px solid #c53030; background: rgba(197, 48, 48, 0.15); }
+.filtro-parcela { display: grid; gap: 0.25rem; max-width: 420px; }
+.aviso-clima { margin: 0; padding: 0.75rem 1rem; border-radius: var(--radius-input); }
+.aviso-clima--ok { background: var(--color-success-bg); color: var(--color-success-text); }
+.aviso-clima--aviso { background: var(--color-warning-bg); color: var(--color-warning-text); }
+.aviso-clima--alerta { background: var(--color-danger-bg); color: var(--color-danger); }
+.ventanas { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; }
+
+/* Primeros pasos */
+.recorrido__pasos { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+.recorrido__pasos li { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.recorrido__pasos li.hecho span { color: var(--color-text-muted); text-decoration: line-through; }
+
+/* En oscuro el enlace activo no puede ser "superficie + color de la barra" (quedan iguales) */
+:root[data-theme="dark"] .sidebar__link--active, :root[data-theme="dark"] .sidebar__link--active:hover { background: var(--color-primary-soft); color: var(--color-primary-text); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sidebar__link--active, :root:not([data-theme="light"]) .sidebar__link--active:hover { background: var(--color-primary-soft); color: var(--color-primary-text); }
+}
+.aviso-cola { background: var(--color-info-bg); color: var(--color-info-text); flex-wrap: wrap; }
+.aviso-cola--error { background: var(--color-warning-bg); color: var(--color-warning-text); }
+.cola-detalle { flex-basis: 100%; margin: 0.4rem 0 0; padding-left: 1.2rem; }
+.avisos-linea { margin: 0; }
+
+/* Asistente, operador y doble factor */
+.asistente__input { flex: 1 1 280px; min-width: 0; }
+.asistente__par { border-left: 3px solid var(--color-primary); padding: 0.25rem 0 0.25rem 0.75rem; }
+.asistente__par p { margin: 0.3rem 0 0; white-space: pre-wrap; }
+.operador { padding: 1.5rem; }
+.doble-factor { display: grid; gap: 0.6rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--color-divider); }
+.doble-factor img { background: #fff; border-radius: var(--radius-input); }

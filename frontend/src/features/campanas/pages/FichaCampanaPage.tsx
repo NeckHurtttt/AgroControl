@@ -12,7 +12,10 @@ import { incidenciaService } from '../../incidencias/services/incidenciaService'
 import { laborService } from '../../labores/services/laborService';
 import { parcelaService } from '../../parcelas/services/parcelaService';
 import { predioService } from '../../predios/services/predioService';
+import { useAuth } from '../../auth/context/useAuth';
 import AvancePanel from '../components/AvancePanel';
+import CostosPanel from '../components/CostosPanel';
+import OrigenPanel from '../../origen/OrigenPanel';
 import { campanaService } from '../services/campanaService';
 import { etiquetaCampana, type Catalogos } from '../utils/etiquetas';
 
@@ -40,6 +43,8 @@ interface Evento {
 export default function FichaCampanaPage() {
   const id = Number(useParams().id);
   const navigate = useNavigate();
+  const { puede } = useAuth();
+  const verCostos = puede('costos.ver');
   const { datos, loading, error } = useCarga(cargar, {
     campanas: [],
     labores: [],
@@ -68,6 +73,14 @@ export default function FichaCampanaPage() {
       <PageHeading eyebrow="FICHA DE CAMPAÑA" titulo={titulo} descripcion={`Inicio ${formatFecha(campana.fechaInicio)}${campana.variedad ? ` · Variedad ${campana.variedad}` : ''}`} />
       <p><Link to="/campanas">← Volver a campañas</Link> · <Link to={`/parcelas/${campana.parcelaId}`}>Ver parcela</Link></p>
       <AvancePanel campana={campana} titulo={titulo} onCerrar={() => navigate('/campanas')} />
+      {verCostos && <CostosPanel campanaId={id} />}
+      {puede('origen.emitir') && (
+        <OrigenPanel
+          campanaId={id}
+          titulo={titulo}
+          cosechadoT={cosechas.filter((c) => !c.anulado).reduce((t, c) => t + c.cantidad * (c.unidadMedida === 'kg' ? 0.001 : c.unidadMedida === 'qq' ? 0.046 : 1), 0)}
+        />
+      )}
       <div className="barra-resultados">
         <h2 className="ficha-seccion">Historial</h2>
         <ExportarBotones

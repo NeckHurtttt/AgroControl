@@ -21,6 +21,11 @@ export interface CompraRequest {
   motivo: string | null;
   proveedor: string | null;
   numeroFactura: string | null;
+  precioUnitarioBs?: number | null;
+  almacenId?: number | null;
+  lote?: string | null;
+  vencimiento?: string | null;
+  pagoVence?: string | null;
 }
 
 export const insumoService = {

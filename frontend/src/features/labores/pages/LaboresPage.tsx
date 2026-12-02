@@ -28,6 +28,8 @@ import { usuarioService } from '../../usuarios/services/usuarioService';
 import AsignarPanel from '../components/AsignarPanel';
 import BitacoraLaborPanel from '../../bitacora/components/BitacoraLaborPanel';
 import ConsumosPanel from '../components/ConsumosPanel';
+import OrdenPanel from '../../almacen/OrdenPanel';
+import RecetasPanel from '../../almacen/RecetasPanel';
 import LaborForm from '../components/LaborForm';
 import LaborSemana from '../components/LaborSemana';
 import LaborTable from '../components/LaborTable';
@@ -91,6 +93,8 @@ export default function LaboresPage() {
   const [conInsumos, setConInsumos] = useState<Labor | null>(null);
   const [asignando, setAsignando] = useState<Labor | null>(null);
   const [conBitacora, setConBitacora] = useState<Labor | null>(null);
+  const [conOrden, setConOrden] = useState<Labor | null>(null);
+  const [verRecetas, setVerRecetas] = useState(false);
   const [editando, setEditando] = useState<Labor | null>(null);
   const [dialogo, setDialogo] = useState<{ accion: 'cancelar' | 'reabrir'; labor: Labor } | null>(null);
 
@@ -150,7 +154,8 @@ export default function LaboresPage() {
     }
   };
 
-  const abrirPanel = (panel: 'ejecutar' | 'insumos' | 'asignar' | 'bitacora', labor: Labor) => {
+  const abrirPanel = (panel: 'ejecutar' | 'insumos' | 'asignar' | 'bitacora' | 'orden', labor: Labor) => {
+    setConOrden(panel === 'orden' ? labor : null);
     setEjecutando(panel === 'ejecutar' ? labor : null);
     setConInsumos(panel === 'insumos' ? labor : null);
     setAsignando(panel === 'asignar' ? labor : null);
@@ -173,9 +178,12 @@ export default function LaboresPage() {
         }
         accion={
           puedePlanificar ? (
-            <Button type="button" onClick={() => setMostrarFormulario((prev) => !prev)}>
-              {mostrarFormulario ? 'Cerrar formulario' : '+ Nueva labor'}
-            </Button>
+            <div className="table-actions">
+              <Button variant="secondary" type="button" onClick={() => setVerRecetas((prev) => !prev)}>Recetas</Button>
+              <Button type="button" onClick={() => setMostrarFormulario((prev) => !prev)}>
+                {mostrarFormulario ? 'Cerrar formulario' : '+ Nueva labor'}
+              </Button>
+            </div>
           ) : undefined
         }
       />
@@ -226,6 +234,20 @@ export default function LaboresPage() {
             reemplazar(await laborService.ejecutar(ejecutando.id, fecha));
             setEjecutando(null);
           }}
+        />
+      )}
+
+      {verRecetas && <RecetasPanel insumos={insumos} onCerrar={() => setVerRecetas(false)} />}
+
+      {conOrden && (
+        <OrdenPanel
+          key={conOrden.id}
+          laborId={conOrden.id}
+          puedeEditar={puedePlanificar}
+          puedeEjecutar={puedeEjecutar}
+          nombreUsuario={sesion?.nombreCompleto ?? ''}
+          onCambio={recargar}
+          onCerrar={() => setConOrden(null)}
         />
       )}
 
@@ -311,6 +333,7 @@ export default function LaboresPage() {
               onEjecutar={puedeEjecutar ? (labor) => abrirPanel('ejecutar', labor) : undefined}
               onInsumos={(labor) => abrirPanel('insumos', labor)}
               onBitacora={(labor) => abrirPanel('bitacora', labor)}
+              onOrden={(labor) => abrirPanel('orden', labor)}
             />
             <Pagination {...paginacion} />
             </>

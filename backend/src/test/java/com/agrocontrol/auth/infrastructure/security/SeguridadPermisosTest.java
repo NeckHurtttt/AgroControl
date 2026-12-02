@@ -66,6 +66,8 @@ class SeguridadPermisosTest {
     @MockBean
     private InventarioService inventarioService;
     @MockBean
+    private com.agrocontrol.almacen.AlmacenService almacenService;
+    @MockBean
     private CampanaService campanaService;
     @MockBean
     private AvanceCampanaService avanceCampanaService;

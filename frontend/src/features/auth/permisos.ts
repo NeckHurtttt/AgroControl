@@ -12,14 +12,14 @@ export const NOMBRE_ROL: Record<Rol, string> = {
 };
 
 export type Seccion =
-  | 'inicio' | 'predios' | 'parcelas' | 'cultivos' | 'campanas' | 'labores' | 'insumos' | 'cosechas' | 'incidencias' | 'usuarios' | 'auditoria';
+  | 'inicio' | 'predios' | 'parcelas' | 'cultivos' | 'campanas' | 'labores' | 'insumos' | 'cosechas' | 'incidencias' | 'maquinaria' | 'personal' | 'finanzas' | 'mapa' | 'clima' | 'importar' | 'usuarios' | 'auditoria';
 
 const SECCIONES: Record<Rol, Seccion[]> = {
-  ADMINISTRADOR: ['inicio', 'predios', 'parcelas', 'cultivos', 'campanas', 'labores', 'insumos', 'cosechas', 'incidencias', 'usuarios', 'auditoria'],
-  JEFE_DE_CAMPO: ['inicio', 'predios', 'parcelas', 'cultivos', 'campanas', 'labores', 'insumos', 'cosechas', 'incidencias'],
-  OPERARIO: ['inicio', 'labores', 'incidencias'],
-  ALMACENERO: ['inicio', 'insumos', 'cosechas'],
-  SUPERVISOR: ['inicio', 'predios', 'parcelas', 'cultivos', 'campanas', 'labores', 'insumos', 'cosechas', 'incidencias'],
+  ADMINISTRADOR: ['inicio', 'mapa', 'clima', 'predios', 'parcelas', 'cultivos', 'campanas', 'labores', 'insumos', 'cosechas', 'incidencias', 'maquinaria', 'personal', 'finanzas', 'importar', 'usuarios', 'auditoria'],
+  JEFE_DE_CAMPO: ['inicio', 'mapa', 'clima', 'predios', 'parcelas', 'cultivos', 'campanas', 'labores', 'insumos', 'cosechas', 'incidencias', 'maquinaria', 'personal', 'finanzas', 'importar'],
+  OPERARIO: ['inicio', 'mapa', 'clima', 'labores', 'incidencias', 'maquinaria'],
+  ALMACENERO: ['inicio', 'mapa', 'clima', 'insumos', 'cosechas', 'importar'],
+  SUPERVISOR: ['inicio', 'mapa', 'clima', 'predios', 'parcelas', 'cultivos', 'campanas', 'labores', 'insumos', 'cosechas', 'incidencias', 'maquinaria'],
 };
 
 export type Accion =
@@ -37,6 +37,10 @@ export type Accion =
   | 'bitacora.registrar'
   | 'incidencias.gestionar'
   | 'parcelas.verBitacora'
+  | 'costos.ver'
+  | 'origen.emitir'
+  | 'maquinaria.gestionar'
+  | 'maquinaria.cargarHoras'
   | 'usuarios.gestionar';
 
 const ACCIONES: Record<Accion, Rol[]> = {
@@ -56,6 +60,12 @@ const ACCIONES: Record<Accion, Rol[]> = {
   // Atender y cerrar incidencias: quien gestiona, no el operario que la reportó
   'incidencias.gestionar': ['ADMINISTRADOR', 'JEFE_DE_CAMPO', 'SUPERVISOR'],
   'parcelas.verBitacora': ['ADMINISTRADOR', 'JEFE_DE_CAMPO', 'SUPERVISOR'],
+  // Plata de la campaña: igual que /api/campanas/*/costos en SecurityConfig
+  'costos.ver': ['ADMINISTRADOR', 'JEFE_DE_CAMPO'],
+  // QR de trazabilidad de lotes: igual que /api/campanas/*/origen
+  'origen.emitir': ['ADMINISTRADOR', 'JEFE_DE_CAMPO'],
+  'maquinaria.gestionar': ['ADMINISTRADOR', 'JEFE_DE_CAMPO'],
+  'maquinaria.cargarHoras': ['ADMINISTRADOR', 'JEFE_DE_CAMPO', 'OPERARIO'],
   'usuarios.gestionar': ['ADMINISTRADOR'],
 };
 

@@ -14,13 +14,15 @@ public final class MovimientoInsumoPersistenceMapper {
                                             entity.getCantidad(), entity.getMotivo(), entity.getUsuarioId(),
                                             entity.getFecha(), entity.getAnulacion().aDominio(), entity.getOrigen(),
                                             entity.getConsumoId(), entity.getMovimientoAnuladoId(),
-                                            new DocumentoCompra(entity.getProveedor(), entity.getNumeroFactura()));
+                                            new DocumentoCompra(entity.getProveedor(), entity.getNumeroFactura(),
+                                                    entity.getPrecioUnitarioBs()));
     }
 
     public static MovimientoInsumoJpaEntity toEntity(MovimientoInsumo m) {
         return new MovimientoInsumoJpaEntity(m.getId(), m.getInsumoId(), m.getTipo(), m.getCantidad(), m.getMotivo(),
                                              m.getUsuarioId(), m.getFecha(), AnulacionEmbeddable.desde(m.getAnulacion()),
                                              m.getOrigen(), m.getConsumoId(), m.getMovimientoAnuladoId(),
-                                             m.getDocumento().proveedor(), m.getDocumento().numeroFactura());
+                                             m.getDocumento().proveedor(), m.getDocumento().numeroFactura(),
+                                             m.getDocumento().precioUnitarioBs());
     }
 }

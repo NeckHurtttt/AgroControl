@@ -11,7 +11,7 @@ import { abrirRueda } from '../../shared/navegacion/eventos';
 export default function RielesSecciones() {
   const { sesion } = useAuth();
   const items = useSecciones().filter((i) => i.seccion !== 'inicio');
-  const grupos = (['campo', 'almacen', 'gestion'] as Grupo[]).map((g) => ({ g, items: items.filter((i) => i.grupo === g) }))
+  const grupos = (['campo', 'almacen', 'plata', 'gestion'] as Grupo[]).map((g) => ({ g, items: items.filter((i) => i.grupo === g) }))
     .filter((x) => x.items.length > 0);
   return (
     <section className="rieles" aria-label="Secciones">

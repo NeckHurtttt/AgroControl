@@ -7,6 +7,9 @@ public record LoginRequest(
         String email,
 
         @NotBlank(message = "La contraseña es obligatoria.")
-        String password
+        String password,
+
+        // Solo si el usuario activó el doble factor
+        String codigo
 ) {
 }

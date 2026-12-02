@@ -34,8 +34,11 @@ public class InsumoController {
 
     private final InventarioService service;
 
-    public InsumoController(InventarioService service) {
+    private final com.agrocontrol.almacen.AlmacenService almacenes;
+
+    public InsumoController(InventarioService service, com.agrocontrol.almacen.AlmacenService almacenes) {
         this.service = service;
+        this.almacenes = almacenes;
     }
 
     @GetMapping
@@ -88,8 +91,9 @@ public class InsumoController {
     public ResponseEntity<MovimientoResponse> registrarCompra(@PathVariable Long id,
                                                               @Valid @RequestBody RegistrarCompraRequest request,
                                                               @AuthenticationPrincipal Jwt jwt) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(MovimientoResponse.desde(service.registrarCompra(
-                id, request.cantidad(), request.motivo(), request.documento(), UsuarioAutenticado.id(jwt))));
+        return ResponseEntity.status(HttpStatus.CREATED).body(MovimientoResponse.desde(almacenes.comprar(
+                id, request.cantidad(), request.motivo(), request.documento(), UsuarioAutenticado.id(jwt),
+                request.almacenId(), request.lote(), request.vencimiento(), request.pagoVence())));
     }
 
     @GetMapping("/{id}/movimientos")

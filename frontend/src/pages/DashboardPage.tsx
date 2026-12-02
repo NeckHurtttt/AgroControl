@@ -2,6 +2,9 @@ import { CalendarDays } from 'lucide-react';
 import { Fragment, useState, type ReactNode } from 'react';
 import StatsGrid from '../components/common/StatsGrid';
 import { useAuth } from '../features/auth/context/useAuth';
+import { RecorridoInicial, ResumenSemanal } from '../features/uso/InicioExtras';
+import ActivarAvisos from '../features/uso/ActivarAvisos';
+import AsistentePanel from '../features/uso/AsistentePanel';
 import type { Rol } from '../features/auth/models/Sesion';
 import { NOMBRE_ROL } from '../features/auth/permisos';
 import type { Catalogos } from '../features/campanas/utils/etiquetas';
@@ -12,9 +15,9 @@ import { cosechasPorVenir, incidenciasGraves, insumosPorReponer, laboresAtrasada
 import { formatArea } from '../utils/area';
 import { formatCantidad, hoyISO } from '../utils/formato';
 import { AvisosInicio } from './inicio/Avisos';
-import { construirAvisos } from './inicio/construirAvisos';
 import PaisajeHero from './inicio/PaisajeHero';
 import RielesSecciones from './inicio/RielesSecciones';
+import { construirAvisos } from './inicio/construirAvisos';
 import { cargarResumen, vacio } from './inicio/cargarResumen';
 import { TarjetaAvance, TarjetaCategorias, TarjetaCosechas, TarjetaLabores, TarjetaProduccion, TarjetaStock } from './inicio/Tarjetas';
 
@@ -26,14 +29,14 @@ const SALUDO: Record<Rol, string> = {
   SUPERVISOR: 'Indicadores de la operación: avance de campañas, labores y producción.',
 };
 
+
 const SALUDO_HORA = { manana: 'Buen día', tarde: 'Buenas tardes', noche: 'Buenas noches' };
 const momentoDelDia = () => { const h = new Date().getHours(); return h < 12 ? 'manana' as const : h < 19 ? 'tarde' as const : 'noche' as const; };
 
 const fechaDeHoy = () =>
   new Date().toLocaleDateString('es-BO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 export default function DashboardPage() {
-  const { sesion, puedeVer } = useAuth();
-  const [momento] = useState(momentoDelDia);
+  const { sesion, puedeVer, puede } = useAuth();
   const rol = sesion?.rol ?? 'SUPERVISOR';
   const { datos, loading, error } = useCarga(cargarResumen(rol), vacio, rol, 'inicio');
   const { predios, parcelas, cultivos, campanas, labores, insumos, usuarios, asignaciones, incidencias } = datos;
@@ -52,6 +55,7 @@ export default function DashboardPage() {
   const toneladas = cosechas.reduce((suma, c) => suma + c.toneladas, 0);
   const avance = labores.length === 0 ? 0 : Math.round(((labores.length - pendientes.length) / labores.length) * 100);
   const [fechaLarga] = useState(fechaDeHoy);
+  const [momento] = useState(momentoDelDia);
 
   const stats: Record<Rol, { etiqueta: string; valor: string | number }[]> = {
     ADMINISTRADOR: [
@@ -128,8 +132,12 @@ export default function DashboardPage() {
       {!loading && error && <div className="state-card error">{error}</div>}
       {!loading && !error && (
         <>
+          {rol === 'ADMINISTRADOR' && <RecorridoInicial />}
+          <ActivarAvisos />
           <StatsGrid stats={stats[rol]} />
           <AvisosInicio avisos={avisos} />
+          {puede('costos.ver') && <AsistentePanel />}
+          {puede('costos.ver') && <ResumenSemanal />}
           <RielesSecciones />
           <div className="dashboard-grid">
             {tarjetas[rol].map((tarjeta, i) => <Fragment key={i}>{tarjeta}</Fragment>)}

@@ -1,6 +1,7 @@
 import { apiFetch } from '../../../api/apiClient';
 import type { AvanceCampana } from '../models/AvanceCampana';
 import type { Campana } from '../models/Campana';
+import type { CategoriaGasto, CostoCampana, GastoCampana } from '../models/CostoCampana';
 
 type DatosSiembra = 'areaSembradaHa' | 'variedad' | 'fechaCosechaEstimada';
 export type CampanaCreateRequest = Pick<Campana, 'parcelaId' | 'cultivoId' | 'fechaInicio' | DatosSiembra>;
@@ -8,6 +9,26 @@ export type CampanaCreateRequest = Pick<Campana, 'parcelaId' | 'cultivoId' | 'fe
 export const campanaService = {
   avance(id: number, signal?: AbortSignal): Promise<AvanceCampana> {
     return apiFetch<AvanceCampana>(`/campanas/${id}/avance`, { signal });
+  },
+
+  costos(id: number, signal?: AbortSignal): Promise<CostoCampana> {
+    return apiFetch<CostoCampana>(`/campanas/${id}/costos`, { signal });
+  },
+
+  registrarGasto(id: number, data: { categoria: CategoriaGasto; concepto: string; montoBs: number; fecha: string }): Promise<GastoCampana> {
+    return apiFetch<GastoCampana>(`/campanas/${id}/costos/gastos`, { method: 'POST', body: JSON.stringify(data) });
+  },
+
+  eliminarGasto(id: number, gastoId: number): Promise<void> {
+    return apiFetch<void>(`/campanas/${id}/costos/gastos/${gastoId}`, { method: 'DELETE' });
+  },
+
+  fijarPresupuesto(id: number, montos: Record<string, number | null>): Promise<void> {
+    return apiFetch<void>(`/campanas/${id}/costos/presupuesto`, { method: 'PUT', body: JSON.stringify(montos) });
+  },
+
+  fijarPrecioVenta(id: number, precioVentaBsT: number | null): Promise<void> {
+    return apiFetch<void>(`/campanas/${id}/costos/precio`, { method: 'PUT', body: JSON.stringify({ precioVentaBsT }) });
   },
 
   listar(signal?: AbortSignal): Promise<Campana[]> {

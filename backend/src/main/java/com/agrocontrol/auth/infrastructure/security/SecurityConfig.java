@@ -53,7 +53,13 @@ public class SecurityConfig {
     // insumos, usuarios, roles) quedan abiertas a cualquier usuario autenticado porque todas las
     // pantallas las necesitan para mostrar nombres; lo que cambia por rol es quién puede escribir.
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthService authService) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthService authService,
+                                                   org.springframework.beans.factory.ObjectProvider<org.springframework.jdbc.core.JdbcTemplate> jdbc) throws Exception {
+        org.springframework.jdbc.core.JdbcTemplate plantilla = jdbc.getIfAvailable();
+        if (plantilla != null) {
+            // Prueba vencida: solo lectura (402 al escribir)
+            http.addFilterAfter(new com.agrocontrol.empresa.infrastructure.EmpresaVigenteFilter(plantilla), org.springframework.security.web.access.ExceptionTranslationFilter.class);
+        }
         http
                 .addFilterAfter(new EstadoCuentaFilter(authService, this::escribirProblema), BearerTokenAuthenticationFilter.class)
                 .csrf(csrf -> csrf.disable())
@@ -61,8 +67,12 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/visita", "/api/registro").permitAll()
+                        // Operador: protegido por su propia clave (X-Operador-Token), no por usuario
+                        .requestMatchers("/api/operador/**").permitAll()
                         .requestMatchers("/api/health/**", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+                        // AgroControl Origen: lo que ve quien escanea el QR de un lote, sin cuenta
+                        .requestMatchers(HttpMethod.GET, "/api/publico/origen/*").permitAll()
 
                         // Administración: solo el administrador crea usuarios y gestiona roles
                         .requestMatchers(HttpMethod.GET, "/api/usuarios/**", "/api/roles/**").authenticated()
@@ -73,9 +83,38 @@ public class SecurityConfig {
                                 .hasAnyRole(ADMINISTRADOR, JEFE_DE_CAMPO, SUPERVISOR)
 
                         // Predios y parcelas: los configura el administrador
+                        // Dibujar o importar el contorno de una parcela: admin y jefe de campo
+                        .requestMatchers(HttpMethod.PUT, "/api/parcelas/*/geo").hasAnyRole(ADMINISTRADOR, JEFE_DE_CAMPO)
                         .requestMatchers(HttpMethod.GET, "/api/predios/**", "/api/parcelas/**").authenticated()
                         .requestMatchers("/api/predios/**", "/api/parcelas/**").hasRole(ADMINISTRADOR)
 
+                        // Almacenes y traspasos: el almacenero; recetas: el jefe; órdenes: el operario aplica y firma
+                        .requestMatchers(HttpMethod.GET, "/api/almacenes/**", "/api/recetas/**").authenticated()
+                        .requestMatchers("/api/almacenes/**").hasAnyRole(ADMINISTRADOR, ALMACENERO, JEFE_DE_CAMPO)
+                        .requestMatchers("/api/recetas/**").hasAnyRole(ADMINISTRADOR, JEFE_DE_CAMPO)
+                        .requestMatchers(HttpMethod.POST, "/api/labores/*/orden/aplicar-receta", "/api/labores/*/orden/firma")
+                            .hasAnyRole(ADMINISTRADOR, JEFE_DE_CAMPO, OPERARIO)
+                        // Resumen semanal (incluye pagos) e importación desde Excel
+                        .requestMatchers("/api/resumen-semanal").hasAnyRole(ADMINISTRADOR, JEFE_DE_CAMPO)
+                        .requestMatchers("/api/importar/insumos").hasAnyRole(ADMINISTRADOR, JEFE_DE_CAMPO, ALMACENERO)
+                        .requestMatchers("/api/importar/**").hasAnyRole(ADMINISTRADOR, JEFE_DE_CAMPO)
+                        // Asistente con IA: ve costos y deudas, solo admin y jefe
+                        .requestMatchers("/api/asistente/**", "/api/asistente").hasAnyRole(ADMINISTRADOR, JEFE_DE_CAMPO)
+                        // Finanzas: plata, solo admin y jefe; el tipo de cambio lo lee cualquiera
+                        .requestMatchers(HttpMethod.GET, "/api/finanzas/tipo-cambio").authenticated()
+                        .requestMatchers("/api/finanzas/**").hasAnyRole(ADMINISTRADOR, JEFE_DE_CAMPO)
+                        // Maquinaria: todos la ven, el operario carga sus horas; altas y mantenimiento, admin y jefe
+                        .requestMatchers(HttpMethod.GET, "/api/maquinas/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/maquinas/*/usos").hasAnyRole(ADMINISTRADOR, JEFE_DE_CAMPO, OPERARIO)
+                        .requestMatchers("/api/maquinas/**").hasAnyRole(ADMINISTRADOR, JEFE_DE_CAMPO)
+                        // Personal, jornales y contratistas: plata, solo admin y jefe
+                        .requestMatchers("/api/personal/**").hasAnyRole(ADMINISTRADOR, JEFE_DE_CAMPO)
+                        // Costos y márgenes: solo quien maneja la plata (también para leer)
+                        .requestMatchers("/api/campanas/*/costos", "/api/campanas/*/costos/**")
+                            .hasAnyRole(ADMINISTRADOR, JEFE_DE_CAMPO)
+                        // Origen (QR de lotes): emitir, dar de baja y cargar carencias
+                        .requestMatchers("/api/campanas/*/origen", "/api/campanas/*/origen/**", "/api/origen/**")
+                            .hasAnyRole(ADMINISTRADOR, JEFE_DE_CAMPO)
                         // Cultivos y campañas: planificación del jefe de campo
                         .requestMatchers(HttpMethod.GET, "/api/cultivos/**", "/api/campanas/**").authenticated()
                         .requestMatchers("/api/cultivos/**", "/api/campanas/**").hasAnyRole(ADMINISTRADOR, JEFE_DE_CAMPO)

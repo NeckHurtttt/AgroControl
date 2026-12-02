@@ -30,12 +30,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(AuthController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, LimiteIntentosLogin.class})
 class EstadoCuentaFilterTest {
 
     @Autowired
     private MockMvc mockMvc;
 
+    @MockBean
+    private com.agrocontrol.auth.dosfactores.DobleFactorService dobleFactorService;
     @MockBean
     private AuthService authService;
 

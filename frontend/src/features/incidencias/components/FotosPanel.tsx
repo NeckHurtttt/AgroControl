@@ -3,6 +3,7 @@ import Button from '../../../components/ui/Button';
 import { useCarga } from '../../../hooks/useCarga';
 import { isAbortError } from '../../../shared/utils/isAbortError';
 import type { FotoIncidencia, Incidencia } from '../models/Incidencia';
+import { mapaService } from '../../mapa/mapaService';
 import { incidenciaService } from '../services/incidenciaService';
 
 const MAX_FOTOS = 5;
@@ -63,6 +64,10 @@ export default function FotosPanel({ incidencia, puedeAgregar, onCerrar }: Fotos
       setSubiendo(true);
       const nueva = await incidenciaService.agregarFoto(incidencia.id, archivo);
       setFotos((prev) => [...prev, nueva]);
+      // Dónde se sacó: la incidencia aparece en ese punto del mapa (si el celular da la ubicación)
+      ubicacionActual().then((pos) => {
+        if (pos) mapaService.ubicarFoto(incidencia.id, nueva.id, pos.latitud, pos.longitud).catch(() => undefined);
+      });
     } catch (err) {
       setErrorSubida(err instanceof Error ? err.message : 'No se pudo subir la foto');
     } finally {
@@ -91,4 +96,11 @@ export default function FotosPanel({ incidencia, puedeAgregar, onCerrar }: Fotos
       </div>
     </div>
   );
+}
+
+function ubicacionActual(): Promise<{ latitud: number; longitud: number } | null> {
+  if (!('geolocation' in navigator)) return Promise.resolve(null);
+  return new Promise((listo) => navigator.geolocation.getCurrentPosition(
+    (p) => listo({ latitud: Number(p.coords.latitude.toFixed(6)), longitud: Number(p.coords.longitude.toFixed(6)) }),
+    () => listo(null), { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }));
 }

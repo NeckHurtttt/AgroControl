@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useCarga } from '../../../hooks/useCarga';
+import { ApiError } from '../../../api/apiClient';
 import { useAuth } from '../context/useAuth';
 import { NOMBRE_ROL } from '../permisos';
 import type { Rol } from '../models/Sesion';
@@ -23,6 +24,8 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [codigo, setCodigo] = useState('');
+  const [pideCodigo, setPideCodigo] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const { datos: demo } = useCarga(authService.demo, false);
 
@@ -37,10 +40,11 @@ export default function LoginPage() {
     try {
       setSubmitting(true);
       setError('');
-      await iniciarSesion(email.trim(), password);
+      await iniciarSesion(email.trim(), password, pideCodigo ? codigo.trim() : undefined);
       const desde = (location.state as { desde?: string } | null)?.desde ?? '/';
       navigate(desde, { replace: true });
     } catch (err) {
+      if (err instanceof ApiError && err.requiereCodigo) setPideCodigo(true);
       setError(err instanceof Error ? err.message : 'No se pudo iniciar sesión');
     } finally {
       setSubmitting(false);
@@ -51,7 +55,7 @@ export default function LoginPage() {
     <div className="login-page">
       <form className="login-card" onSubmit={handleSubmit} noValidate>
         <div className="sidebar__brand login-card__brand">
-          <span className="sidebar__brand-mark">A</span>
+          <span className="sidebar__brand-mark">S</span>
           <div>
             <strong>AgroControl</strong>
             <small>Gestión agrícola</small>
@@ -71,10 +75,18 @@ export default function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
+        {pideCodigo && (
+          <label>
+            Código de su app autenticadora
+            <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]*" value={codigo}
+              onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ''))} autoFocus />
+          </label>
+        )}
         {error && <div className="form-error">{error}</div>}
         <Button type="submit" disabled={submitting}>
           {submitting ? 'Ingresando...' : 'Ingresar'}
         </Button>
+        <p className="muted">¿Su estancia todavía no usa AgroControl? <Link to="/registro">Pruébelo gratis 30 días</Link></p>
 
         {demo && (
           <div className="login-demo">
