@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { mensajeDe } from "../infra/http/errores";
+import { registrarError } from "../infra/log/registro";
 
 // Evita envíos dobles: el ref bloquea al instante, antes de que React vuelva a dibujar el botón apagado.
 export function useEnvio() {
@@ -15,6 +16,7 @@ export function useEnvio() {
     try {
       await accion();
     } catch (e) {
+      registrarError("envío", e);
       setError(mensajeDe(e));
     } finally {
       ocupado.current = false;

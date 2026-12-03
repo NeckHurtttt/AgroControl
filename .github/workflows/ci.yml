@@ -41,7 +41,7 @@ jobs:
       - run: npm run build
 
   movil:
-    name: App móvil (tipos)
+    name: App móvil (tipos, lint y pruebas)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -56,3 +56,4 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npx expo lint
+      - run: npx vitest run
