@@ -4,6 +4,7 @@ import { Aviso, Boton, Campo, Dato, Pantalla, Tarjeta, estilos } from "../compon
 import { useEnvio } from "../hooks/useEnvio";
 import { limpiarUrl } from "../infra/http/apiClient";
 import { URL_POR_DEFECTO } from "../infra/http/config";
+import { ultimosErrores } from "../infra/log/registro";
 import { useAuth } from "../state/AuthContext";
 
 type Salud = { status: string; application: string };
@@ -14,6 +15,7 @@ export default function Diagnostico() {
   const [url, setUrl] = useState(sesion?.url ?? URL_POR_DEFECTO);
   const [resultado, setResultado] = useState<{ http: number; ms: number; salud: Salud } | null>(null);
   const { enviando, error, enviar } = useEnvio();
+  const [registro, setRegistro] = useState(ultimosErrores());
 
   const probar = () =>
     enviar(async () => {
@@ -51,6 +53,20 @@ export default function Diagnostico() {
           </Tarjeta>
         </>
       )}
+      <Text style={estilos.subtitulo} accessibilityRole="header">Últimos errores registrados</Text>
+      <Text style={estilos.texto}>Solo en la memoria de este teléfono, nunca se envían y los tokens aparecen ocultos.</Text>
+      {registro.length === 0 ? (
+        <Text style={estilos.texto}>Ninguno desde que se abrió la app.</Text>
+      ) : (
+        <Tarjeta>
+          {registro.map((e) => (
+            <Text key={`${e.momento}-${e.contexto}-${e.mensaje}`} style={estilos.texto}>
+              {new Date(e.momento).toLocaleTimeString()} · {e.contexto}: {e.mensaje}
+            </Text>
+          ))}
+        </Tarjeta>
+      )}
+      <Boton tipo="borde" texto="Actualizar registro" alPulsar={() => setRegistro([...ultimosErrores()])} />
     </Pantalla>
   );
 }

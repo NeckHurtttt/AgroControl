@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { mensajeDe } from "../infra/http/errores";
+import { registrarError } from "../infra/log/registro";
 
 // Consulta al entrar a la pantalla. Cada pedido lleva un número: si llega una respuesta vieja, se ignora.
 // `consulta` debe venir de useCallback para no repetirse en cada render.
@@ -19,6 +20,7 @@ export function useConsulta<T>(consulta: () => Promise<T>) {
       setDatos(nuevos);
       setError(null);
     } catch (e) {
+      registrarError("consulta", e);
       if (mio === turno.current) setError(mensajeDe(e));
     } finally {
       if (mio === turno.current) setCargando(false);

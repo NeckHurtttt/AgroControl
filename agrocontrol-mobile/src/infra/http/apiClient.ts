@@ -1,3 +1,4 @@
+import { estadoRed } from "../red/estadoRed";
 import { ApiError, errorDeRespuesta } from "./errores";
 
 const TIEMPO_MAXIMO_MS = 10_000;
@@ -29,11 +30,14 @@ export async function pedir<T>(ruta: string, opciones: RequestInit = {}, tiempoM
       });
       texto = await respuesta.text(); // 204 llega vacío: no se intenta leer JSON
     } catch {
+      // Tres causas distintas, tres mensajes distintos: no todo fallo es "no hay internet".
       throw new ApiError(
         0,
         control.signal.aborted
           ? "El servidor tardó demasiado en responder."
-          : `No se pudo conectar con ${conexion.url}. Revise la dirección, la red y que el backend esté encendido.`,
+          : estadoRed() === false
+            ? "El teléfono no tiene conexión (Wi-Fi o datos apagados). Los predios se pueden editar en «Sin conexión»."
+            : `No se pudo conectar con ${conexion.url}. Revise la dirección, la red y que el backend esté encendido.`,
       );
     }
     let datos: unknown = null;
