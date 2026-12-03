@@ -32,8 +32,24 @@
   --shadow-md: 0 2px 6px rgba(40, 50, 30, 0.05), 0 10px 28px rgba(40, 50, 30, 0.07);
   --shadow-card: 0 2px 6px rgba(40, 50, 30, 0.04), 0 12px 30px rgba(40, 50, 30, 0.06);
 }
-:root[data-theme="dark"] { --color-acento: #f0c050; --color-surface: #18211b; }
+:root[data-theme="dark"] { --color-acento: #f0c050; --color-surface: #304037; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --color-acento: #f0c050; } }
+
+/* Tono elegido en Apariencia: la luminosidad es fija, así el contraste no depende del color. */
+:root[data-tono] {
+  --color-bg: light-dark(oklch(0.965 0.018 var(--tono)), oklch(0.31 0.022 var(--tono)));
+  --color-surface: light-dark(oklch(0.992 0.006 var(--tono)), oklch(0.36 0.025 var(--tono)));
+  --color-surface-hover: light-dark(oklch(0.945 0.022 var(--tono)), oklch(0.4 0.028 var(--tono)));
+  --color-table-head: light-dark(oklch(0.96 0.016 var(--tono)), oklch(0.385 0.026 var(--tono)));
+  --color-row-hover: light-dark(oklch(0.955 0.02 var(--tono)), oklch(0.395 0.026 var(--tono)));
+  --color-border: light-dark(oklch(0.9 0.025 var(--tono)), oklch(0.45 0.03 var(--tono)));
+  --color-primary: light-dark(oklch(0.48 0.1 var(--tono)), oklch(0.58 0.11 var(--tono)));
+  --color-primary-hover: light-dark(oklch(0.41 0.09 var(--tono)), oklch(0.54 0.11 var(--tono)));
+  --color-primary-text: light-dark(oklch(0.46 0.1 var(--tono)), oklch(0.82 0.1 var(--tono)));
+  --color-primary-soft: light-dark(oklch(0.94 0.035 var(--tono)), oklch(0.43 0.06 var(--tono)));
+  --color-sidebar: light-dark(oklch(0.33 0.055 var(--tono)), oklch(0.28 0.03 var(--tono)));
+}
+:root[data-tono] .inicio-hero { background: linear-gradient(120deg, oklch(0.37 0.07 var(--tono)), oklch(0.48 0.1 var(--tono)) 55%, oklch(0.64 0.1 var(--tono))); }
 
 html, body, button, input, select, textarea { font-family: var(--font-texto); }
 body { background: var(--color-bg); color: var(--color-text); -webkit-font-smoothing: antialiased; }

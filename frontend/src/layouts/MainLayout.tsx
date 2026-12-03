@@ -13,6 +13,7 @@ import { etiquetarTablas } from '../shared/utils/etiquetarTablas';
 import { useModoNav } from '../shared/navegacion/modo';
 import { useAuth } from '../features/auth/context/useAuth';
 import { precargarPaginas } from '../routes/paginas';
+import Presentacion from '../features/presentacion/Presentacion';
 import { registrarVisita } from '../features/opinion/registrarVisita';
 
 export default function MainLayout() {
@@ -53,6 +54,7 @@ export default function MainLayout() {
       <RuedaNavegacion abierta={rueda} onCerrar={() => setRueda(false)} />
       <BuscadorRapido />
       <AvisoSinGuardar />
+      <Presentacion />
     </div>
   );
 }

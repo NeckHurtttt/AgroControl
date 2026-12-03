@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { Presentacion } from "../components/Presentacion";
 import { AgroProvider } from "../state/AgroContext";
 import { AuthProvider } from "../state/AuthContext";
 import { FUENTE, PALETTE } from "../theme/palette";
@@ -32,6 +33,7 @@ export default function RootLayout() {
           <Stack.Screen name="remoto" options={{ headerShown: false }} />
           <Stack.Screen name="+not-found" options={{ title: "Ruta inexistente" }} />
         </Stack>
+        <Presentacion />
       </AgroProvider>
     </AuthProvider>
   );

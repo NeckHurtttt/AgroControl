@@ -19,6 +19,7 @@ import PaisajeHero from './inicio/PaisajeHero';
 import RielesSecciones from './inicio/RielesSecciones';
 import { construirAvisos } from './inicio/construirAvisos';
 import { cargarResumen, vacio } from './inicio/cargarResumen';
+import TarjetaPagos from './inicio/TarjetaPagos';
 import { TarjetaAvance, TarjetaCategorias, TarjetaCosechas, TarjetaLabores, TarjetaProduccion, TarjetaStock } from './inicio/Tarjetas';
 
 const SALUDO: Record<Rol, string> = {
@@ -53,7 +54,6 @@ export default function DashboardPage() {
   const hoy = hoyISO();
   const atrasadas = siembrasAtrasadas(campanas, hoy);
   const toneladas = cosechas.reduce((suma, c) => suma + c.toneladas, 0);
-  const avance = labores.length === 0 ? 0 : Math.round(((labores.length - pendientes.length) / labores.length) * 100);
   const [fechaLarga] = useState(fechaDeHoy);
   const [momento] = useState(momentoDelDia);
 
@@ -85,7 +85,7 @@ export default function DashboardPage() {
     ],
     SUPERVISOR: [
       { etiqueta: 'Campañas abiertas', valor: campanasAbiertas.length },
-      { etiqueta: 'Avance de labores', valor: `${avance} %` },
+      { etiqueta: 'Labores por hacer', valor: pendientes.length },
       { etiqueta: 'Cosechado (t)', valor: formatCantidad(toneladas, 't') },
       { etiqueta: 'Insumos sin stock', valor: insumosSinStock },
       { etiqueta: 'Siembras atrasadas', valor: atrasadas },
@@ -103,7 +103,8 @@ export default function DashboardPage() {
 
   const produccion = resumenPor(campanas, cosechas, parcelas, cultivos, (campana) => campana.cultivoId);
   const tarjetaLabores = <TarjetaLabores rol={rol} labores={proximasLabores} campanas={campanas} catalogos={catalogos} hoy={hoy} />;
-  const tarjetaAvance = <TarjetaAvance rol={rol} avance={avance} labores={labores} />;
+  const tarjetaAvance = <TarjetaAvance rol={rol} labores={labores} campanas={campanas} catalogos={catalogos} />;
+  const tarjetaPagos = <TarjetaPagos />;
   const tarjetaStock = <TarjetaStock insumos={porReponer} />;
   const tarjetaCosechas = <TarjetaCosechas cosechas={cosechas} campanas={campanas} catalogos={catalogos} />;
   const tarjetaProduccion = <TarjetaProduccion produccion={produccion} catalogos={catalogos} />;
@@ -111,8 +112,8 @@ export default function DashboardPage() {
   const tarjetaCategorias = <TarjetaCategorias insumos={insumos} />;
 
   const tarjetas: Record<Rol, ReactNode[]> = {
-    ADMINISTRADOR: [tarjetaLabores, tarjetaAvance, tarjetaProduccion, tarjetaStock],
-    JEFE_DE_CAMPO: [tarjetaLabores, tarjetaAvance, tarjetaProduccion, tarjetaStock],
+    ADMINISTRADOR: [tarjetaLabores, tarjetaAvance, tarjetaPagos, tarjetaProduccion, tarjetaStock],
+    JEFE_DE_CAMPO: [tarjetaLabores, tarjetaAvance, tarjetaPagos, tarjetaProduccion, tarjetaStock],
     OPERARIO: [tarjetaLabores, tarjetaAvance],
     ALMACENERO: [tarjetaStock, tarjetaCategorias, tarjetaProduccion, tarjetaCosechas],
     SUPERVISOR: [tarjetaLabores, tarjetaAvance, tarjetaProduccion, tarjetaCosechas],

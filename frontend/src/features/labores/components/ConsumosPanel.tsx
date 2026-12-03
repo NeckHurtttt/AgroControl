@@ -4,6 +4,7 @@ import { useCarga } from '../../../hooks/useCarga';
 import { formatCantidad, formatFecha, validarCantidadPositiva } from '../../../utils/formato';
 import { CATEGORIAS, type Insumo } from '../../insumos/models/Insumo';
 import { useSesion } from '../../auth/context/useAuth';
+import FocoAbonos from '../../sugerencias/FocoAbonos';
 import type { ConsumoLabor, Labor } from '../models/Labor';
 import { laborService } from '../services/laborService';
 import Button from '../../../components/ui/Button';
@@ -17,6 +18,7 @@ function nuevaClave(): string {
 interface ConsumosPanelProps {
   labor: Labor;
   insumos: Insumo[];
+  cultivo?: string;
   // Supervisor y almacenero ven los consumos pero no registran
   puedeRegistrar: boolean;
   puedeAnular: boolean;
@@ -24,7 +26,7 @@ interface ConsumosPanelProps {
   onCerrar: () => void;
 }
 
-export default function ConsumosPanel({ labor, insumos, puedeRegistrar, puedeAnular, onConsumoRegistrado, onCerrar }: ConsumosPanelProps) {
+export default function ConsumosPanel({ labor, insumos, cultivo, puedeRegistrar, puedeAnular, onConsumoRegistrado, onCerrar }: ConsumosPanelProps) {
   const sesion = useSesion();
   const { datos: consumos, setDatos: setConsumos, loading, error } = useCarga<ConsumoLabor[]>(
     (signal) => laborService.listarConsumos(labor.id, signal),
@@ -82,6 +84,7 @@ export default function ConsumosPanel({ labor, insumos, puedeRegistrar, puedeAnu
     <div className="entity-form">
       <h3 className="panel-title">Insumos usados en {labor.tipo.replace(/_/g, ' ').toLowerCase()} (labor #{labor.id})</h3>
 
+      {puedeRegistrar && <FocoAbonos cultivo={cultivo} tipoLabor={labor.tipo} insumos={insumos} />}
       {loading && <p className="muted">Cargando consumos...</p>}
       {error && <div className="form-error">{error}</div>}
       {!loading && !error && consumos.length === 0 && <p className="muted">Todavía no se registraron insumos en esta labor.</p>}

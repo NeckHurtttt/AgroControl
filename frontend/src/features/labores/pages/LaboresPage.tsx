@@ -15,7 +15,7 @@ import { laborPendiente } from '../../../shared/utils/estados';
 import { useAuth } from '../../auth/context/useAuth';
 import type { Campana } from '../../campanas/models/Campana';
 import { campanaService } from '../../campanas/services/campanaService';
-import { etiquetaCampana } from '../../campanas/utils/etiquetas';
+import { etiquetaCampana, nombreCultivo } from '../../campanas/utils/etiquetas';
 import { cultivoService } from '../../cultivos/services/cultivoService';
 import type { Insumo } from '../../insumos/models/Insumo';
 import { insumoService } from '../../insumos/services/insumoService';
@@ -118,6 +118,10 @@ export default function LaboresPage() {
         !asignaciones.some((a) => a.laborId === labor.id && a.usuarioId === usuario.id),
     );
 
+  const cultivoDe = (labor: Labor) => {
+    const campana = campanas.find((item) => item.id === labor.campanaId);
+    return campana && nombreCultivo(campana.cultivoId, catalogos);
+  };
   const nombreCampana = (labor: Labor) => {
     const campana = campanas.find((item) => item.id === labor.campanaId);
     return campana ? etiquetaCampana(campana, catalogos) : `Campaña ${labor.campanaId}`;
@@ -192,6 +196,7 @@ export default function LaboresPage() {
         <LaborForm
           campanas={campanas}
           catalogos={catalogos}
+          insumos={insumos}
           onGuardado={(nueva) => setDatos((prev) => ({ ...prev, labores: [nueva, ...prev.labores] }))}
         />
       )}
@@ -201,6 +206,7 @@ export default function LaboresPage() {
           key={editando.id}
           campanas={campanas}
           catalogos={catalogos}
+          insumos={insumos}
           labor={editando}
           onGuardado={(actualizada) => {
             reemplazar(actualizada);
@@ -255,6 +261,7 @@ export default function LaboresPage() {
         <ConsumosPanel
           labor={conInsumos}
           insumos={insumos}
+          cultivo={cultivoDe(conInsumos)}
           puedeRegistrar={puedeEjecutar}
           puedeAnular={puede('consumos.anular')}
           onConsumoRegistrado={recargar}
