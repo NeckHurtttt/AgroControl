@@ -1,0 +1,71 @@
+# Pregunta 25: genera la APK Android instalable (release, sin Metro ni Expo Go) de forma reproducible.
+# - Manual: pestaña Actions → "APK Android" → Run workflow. La APK queda como artefacto descargable.
+# - Con una etiqueta movil-v* (ej. movil-v1.0.0) además se publica en Releases.
+name: APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['movil-v*']
+
+permissions:
+  contents: write # solo para adjuntar la APK a la Release de la etiqueta
+
+jobs:
+  apk:
+    name: Compilar APK release
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: agrocontrol-mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: agrocontrol-mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: npm ci
+      # La APK no se publica si fallan los tipos, el lint o las pruebas
+      - run: npx tsc --noEmit
+      - run: npx expo lint
+      - run: npx vitest run
+
+      # android/ se genera desde app.json (no se versiona): mismo resultado en cualquier máquina
+      - run: npx expo prebuild --platform android --clean --no-install
+      - name: Gradle assembleRelease
+        working-directory: agrocontrol-mobile/android
+        env:
+          NODE_ENV: production
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Nombre y huella de la APK
+        id: apk
+        run: |
+          nombre="AgroControl-movil-$(node -p "require('./app.json').expo.version")-${GITHUB_SHA::7}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$nombre"
+          sha256sum "$nombre" | tee "$nombre.sha256"
+          echo "nombre=$nombre" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-agrocontrol
+          path: |
+            agrocontrol-mobile/${{ steps.apk.outputs.nombre }}
+            agrocontrol-mobile/${{ steps.apk.outputs.nombre }}.sha256
+          retention-days: 90
+
+      - name: Publicar en Releases
+        if: startsWith(github.ref, 'refs/tags/movil-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            agrocontrol-mobile/${{ steps.apk.outputs.nombre }}
+            agrocontrol-mobile/${{ steps.apk.outputs.nombre }}.sha256

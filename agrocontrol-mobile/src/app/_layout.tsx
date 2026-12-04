@@ -1,12 +1,14 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Presentacion } from "../components/Presentacion";
+import { useVigilarRed } from "../hooks/useConexion";
 import { AgroProvider } from "../state/AgroContext";
 import { AuthProvider } from "../state/AuthContext";
 import { FUENTE, PALETTE } from "../theme/palette";
 
 // Envuelve TODAS las rutas: sesión, datos locales y la pila (Stack) de pantallas.
 export default function RootLayout() {
+  useVigilarRed(); // estado de red de Android (NetInfo) para toda la app
   return (
     <AuthProvider>
       <AgroProvider>

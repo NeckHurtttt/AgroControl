@@ -3,6 +3,7 @@ import { ChartPie, CloudSun, LandPlot, LogOut, Map, Package, ClipboardList, Spro
 import { Alert, Text, View } from "react-native";
 import { Boton, Hero, Pantalla, TarjetaMenu, estilos } from "../../components/ui";
 import { puedeVer, type Modulo } from "../../domain/gestion";
+import { registrarError } from "../../infra/log/registro";
 import { contarPendientes } from "../../offline/cache";
 import { useAuth } from "../../state/AuthContext";
 import { PALETTE } from "../../theme/palette";
@@ -46,7 +47,18 @@ export default function MenuRemoto() {
   const { sesion, esAdmin, salir } = useAuth();
 
   const cerrar = async () => {
-    const pendientes = await contarPendientes().catch(() => 0);
+    let pendientes: number;
+    try {
+      pendientes = await contarPendientes();
+    } catch (e) {
+      // No se sabe si hay cambios sin enviar: en vez de suponer 0, se registra y se pide confirmación.
+      registrarError("contar cambios pendientes al cerrar sesión", e);
+      Alert.alert("No se pudo revisar la copia local", "Puede haber cambios sin sincronizar que se perderían al cerrar sesión.", [
+        { text: "Cancelar", style: "cancel" },
+        { text: "Cerrar igual", style: "destructive", onPress: () => void salir() },
+      ]);
+      return;
+    }
     if (pendientes === 0) return salir();
     Alert.alert("Hay cambios sin sincronizar", `Si cierra sesión se pierden ${pendientes} cambio(s).`, [
       { text: "Cancelar", style: "cancel" },

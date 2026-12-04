@@ -1,5 +1,6 @@
 import { Redirect, Stack } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
+import { AvisoRed } from "../../components/AvisoRed";
 import { BarraInferior } from "../../components/BarraInferior";
 import { useAuth } from "../../state/AuthContext";
 import { FUENTE, PALETTE } from "../../theme/palette";
@@ -39,11 +40,13 @@ export default function RemotoLayout() {
       <Stack.Screen name="parcelas/[id]" options={{ title: "Parcela" }} />
       <Stack.Screen name="parcelas/editar/[id]" options={{ title: "Editar parcela" }} />
       <Stack.Screen name="offline/index" options={{ title: "Sin conexión" }} />
+      <Stack.Screen name="offline/nuevo" options={{ title: "Nuevo predio sin conexión" }} />
       <Stack.Screen name="offline/[id]" options={{ title: "Editar sin conexión" }} />
       <Stack.Screen name="incidencias/index" options={{ title: "Incidencias" }} />
       <Stack.Screen name="incidencias/nueva" options={{ title: "Nueva incidencia" }} />
       <Stack.Screen name="incidencias/[id]" options={{ title: "Fotos de la incidencia" }} />
     </Stack>
+    <AvisoRed />
     <BarraInferior />
     </View>
   );

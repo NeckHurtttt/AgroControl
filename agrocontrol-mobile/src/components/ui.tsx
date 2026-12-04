@@ -52,7 +52,8 @@ export function Hero({ sobre, titulo, texto }: { sobre: string; titulo: string; 
     <View style={estilos.hero}>
       <Paisaje />
       <Text style={estilos.heroSobre}>{sobre}</Text>
-      <Text style={estilos.heroTitulo} accessibilityRole="header">{titulo}</Text>
+      {/* El resto del texto respeta el tamaño de letra del sistema sin límite; el título grande se topa en 1,5x para no tapar el paisaje */}
+      <Text style={estilos.heroTitulo} accessibilityRole="header" maxFontSizeMultiplier={1.5}>{titulo}</Text>
       <Text style={estilos.heroTexto}>{texto}</Text>
     </View>
   );

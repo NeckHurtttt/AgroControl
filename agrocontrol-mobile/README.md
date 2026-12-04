@@ -19,13 +19,13 @@ Tiene dos zonas, a propósito separadas:
 | 04 Formularios y validación | `src/domain/validaciones.ts`, `PredioForm.tsx`, `ParcelaForm.tsx` |
 | 05–06 CRUD local 1:N | `src/state/agroReducer.ts`, `src/state/AgroContext.tsx` |
 | 07 Capas y contratos | `src/domain/reglas.ts`, `src/domain/contratos.ts`, `src/hooks/` |
-| 08 HTTP | `src/infra/http/apiClient.ts`, `errores.ts`, `src/app/diagnostico.tsx` |
+| 08 HTTP | `src/infra/http/apiClient.ts`, `errores.ts`, `src/app/diagnostico.tsx`, `src/infra/log/registro.ts` |
 | 09–10 CRUD REST | `prediosApi.ts`, `parcelasApi.ts`, `adaptadores.ts`, `src/app/remoto/` |
-| 11 JWT y SecureStore | `src/state/AuthContext.tsx`, `src/security/sesionStorage.ts`, `src/app/remoto/_layout.tsx` |
-| 12 Sin conexión | `src/offline/cache.ts`, `src/app/remoto/offline/` |
+| 11 JWT y SecureStore | `src/state/AuthContext.tsx`, `src/security/sesionStorage.ts`, `src/security/jwt.ts`, `src/app/remoto/_layout.tsx` |
+| 12 Sin conexión | `src/offline/cache.ts`, `src/offline/politicaSync.ts`, `src/hooks/useConexion.ts`, `src/components/AvisoRed.tsx`, `src/app/remoto/offline/` |
 | 13 Cámara y galería | `src/app/remoto/incidencias/[id].tsx`, `incidenciasApi.ts` |
 | 14 Pruebas | `tests/` (Vitest) |
-| 15 APK | `app.json`, `eas.json` |
+| 15 APK | `app.json`, `eas.json`, `.github/workflows/apk.yml` |
 
 ## Además de las guías
 
@@ -46,6 +46,14 @@ npx vitest run
 npx expo lint
 npx expo-doctor
 ```
+
+La guía para la defensa oral (qué responder en las preguntas 06, 16, 20, 21, 22, 24 y 25 y dónde está el código) está en [`docs/DEFENSA.md`](docs/DEFENSA.md).
+
+## Obtener la APK
+
+- **GitHub Actions**: pestaña *Actions* → **APK Android** → *Run workflow*. Al terminar, la APK queda en *Artifacts* (`apk-agrocontrol`) junto con su SHA-256. Con una etiqueta `movil-v1.0.0` también se publica en *Releases*.
+- El flujo corre `tsc`, `expo lint` y `vitest` antes de compilar: si algo falla, no se genera la APK.
+- La APK no se guarda dentro del repositorio: es un binario que se regenera desde el código. Git no es un almacén de compilados.
 
 ## Compilar la APK en la PC (sin EAS)
 
@@ -70,8 +78,17 @@ En la nube: `eas build -p android --profile preview` (APK) o `production` (AAB).
 
 Solo el rol ADMINISTRADOR modifica predios y parcelas: la app oculta los botones, pero quien lo impide es Spring Security.
 
+## Sin conexión: qué hace y qué no
+
+- Android avisa los cambios de red (`@react-native-community/netinfo`). Sin red aparece una franja en todas las pantallas privadas que lleva a **Sin conexión**.
+- Sin conexión se **crean, editan y eliminan** predios. Cada cambio queda en una cola en SQLite con su propia `Idempotency-Key`. El backend (`IdempotenciaFilter`) procesa cada clave una sola vez, así que un reintento nunca duplica un registro.
+- Al volver la red, la cola se envía sola. También se puede enviar con **Sincronizar**. Cada envío se reintenta hasta 3 veces con espera creciente (1 s, 2 s), pero solo si el fallo es transitorio: sin red, 408, 429 o 5xx.
+- Un **409** (otro usuario cambió el predio) no se fuerza ni se reintenta: queda pendiente, con el motivo y el número de intentos visibles, hasta que una persona lo descarte.
+- Una baja comprueba antes la versión del servidor: si alguien editó el predio, no se borra.
+- Parcelas e incidencias necesitan conexión (decisión de alcance).
+
 ## Límites conocidos
 
-- Sin conexión solo se **editan** predios ya descargados; no hay altas ni borrados offline.
-- La sincronización es manual. Un 409 queda pendiente hasta que el usuario lo descarte.
-- No hay refresh token: al vencer el JWT se vuelve a iniciar sesión.
+- No hay refresh token porque el backend no lo emite. La app lee el `exp` del JWT para cerrar la sesión a tiempo y avisar (también al volver del segundo plano). Quien valida el token es siempre el servidor (401).
+- La app está fija en vertical (`orientation: portrait`): es de uso en campo, con una mano. El texto respeta el tamaño de letra del sistema; solo la barra inferior (1,3×) y el título grande (1,5×) tienen tope para no desbordarse.
+- `usesCleartextTraffic` está activo porque el backend de clase usa `http://` en la red local. En producción corresponde HTTPS y desactivarlo.

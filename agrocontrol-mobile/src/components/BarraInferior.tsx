@@ -36,7 +36,8 @@ export function BarraInferior() {
             <View style={[styles.pildora, activa && { backgroundColor: PALETTE.acentoSuave }]}>
               <Icono size={22} color={activa ? PALETTE.acento : PALETTE.textoSuave} />
             </View>
-            <Text style={[styles.texto, activa && { color: PALETTE.acento }]}>{texto}</Text>
+            {/* Texto grande del sistema: crece hasta 1,3x y no se parte en dos líneas; el lector de pantalla lee accessibilityLabel */}
+            <Text style={[styles.texto, activa && { color: PALETTE.acento }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>{texto}</Text>
           </Pressable>
         );
       })}
