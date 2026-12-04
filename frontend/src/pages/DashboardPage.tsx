@@ -1,6 +1,5 @@
 import { CalendarDays } from 'lucide-react';
 import { Fragment, useState, type ReactNode } from 'react';
-import StatsGrid from '../components/common/StatsGrid';
 import { useAuth } from '../features/auth/context/useAuth';
 import { RecorridoInicial, ResumenSemanal } from '../features/uso/InicioExtras';
 import ActivarAvisos from '../features/uso/ActivarAvisos';
@@ -16,6 +15,8 @@ import { formatArea } from '../utils/area';
 import { formatCantidad, hoyISO } from '../utils/formato';
 import { AvisosInicio } from './inicio/Avisos';
 import PaisajeHero from './inicio/PaisajeHero';
+import { useClimaHoy } from './inicio/ClimaHoy';
+import FranjaParcelas from './inicio/FranjaParcelas';
 import RielesSecciones from './inicio/RielesSecciones';
 import { construirAvisos } from './inicio/construirAvisos';
 import { cargarResumen, vacio } from './inicio/cargarResumen';
@@ -32,6 +33,7 @@ const SALUDO: Record<Rol, string> = {
 
 
 const SALUDO_HORA = { manana: 'Buen día', tarde: 'Buenas tardes', noche: 'Buenas noches' };
+const EN_CAMPO: Rol[] = ['ADMINISTRADOR', 'JEFE_DE_CAMPO', 'SUPERVISOR'];
 const momentoDelDia = () => { const h = new Date().getHours(); return h < 12 ? 'manana' as const : h < 19 ? 'tarde' as const : 'noche' as const; };
 
 const fechaDeHoy = () =>
@@ -56,39 +58,40 @@ export default function DashboardPage() {
   const toneladas = cosechas.reduce((suma, c) => suma + c.toneladas, 0);
   const [fechaLarga] = useState(fechaDeHoy);
   const [momento] = useState(momentoDelDia);
+  const clima = useClimaHoy();
 
   const stats: Record<Rol, { etiqueta: string; valor: string | number }[]> = {
     ADMINISTRADOR: [
-      { etiqueta: 'Usuarios activos', valor: usuarios.filter((u) => u.estado === 'ACTIVO').length },
-      { etiqueta: 'Predios activos', valor: predios.filter((predio) => predio.activo).length },
-      { etiqueta: `Parcelas (${formatArea(areaTotal)})`, valor: parcelas.length },
-      { etiqueta: 'Campañas abiertas', valor: campanasAbiertas.length },
-      { etiqueta: 'Siembras atrasadas', valor: atrasadas },
+      { etiqueta: 'en el equipo', valor: usuarios.filter((u) => u.estado === 'ACTIVO').length },
+      { etiqueta: 'predios', valor: predios.filter((predio) => predio.activo).length },
+      { etiqueta: `parcelas (${formatArea(areaTotal)})`, valor: parcelas.length },
+      { etiqueta: 'campañas abiertas', valor: campanasAbiertas.length },
+      { etiqueta: 'siembras atrasadas', valor: atrasadas },
     ],
     JEFE_DE_CAMPO: [
-      { etiqueta: 'Campañas abiertas', valor: campanasAbiertas.length },
-      { etiqueta: 'Labores pendientes', valor: pendientes.length },
-      { etiqueta: 'Pendientes sin operario', valor: sinAsignar },
-      { etiqueta: 'Insumos sin stock', valor: insumosSinStock },
-      { etiqueta: 'Siembras atrasadas', valor: atrasadas },
+      { etiqueta: 'campañas abiertas', valor: campanasAbiertas.length },
+      { etiqueta: 'labores pendientes', valor: pendientes.length },
+      { etiqueta: 'sin operario', valor: sinAsignar },
+      { etiqueta: 'insumos sin stock', valor: insumosSinStock },
+      { etiqueta: 'siembras atrasadas', valor: atrasadas },
     ],
     OPERARIO: [
-      { etiqueta: 'Asignadas a mí', valor: labores.length },
-      { etiqueta: 'Pendientes', valor: pendientes.length },
-      { etiqueta: 'Ejecutadas', valor: labores.length - pendientes.length },
+      { etiqueta: 'asignadas a mí', valor: labores.length },
+      { etiqueta: 'pendientes', valor: pendientes.length },
+      { etiqueta: 'hechas', valor: labores.length - pendientes.length },
     ],
     ALMACENERO: [
-      { etiqueta: 'Insumos', valor: insumos.length },
-      { etiqueta: 'Sin stock', valor: insumosSinStock },
-      { etiqueta: 'Cosechas registradas', valor: cosechas.length },
-      { etiqueta: 'Cosechado (t)', valor: formatCantidad(toneladas, 't') },
+      { etiqueta: 'insumos', valor: insumos.length },
+      { etiqueta: 'sin stock', valor: insumosSinStock },
+      { etiqueta: 'cosechas', valor: cosechas.length },
+      { etiqueta: 'cosechado', valor: formatCantidad(toneladas, 't') },
     ],
     SUPERVISOR: [
-      { etiqueta: 'Campañas abiertas', valor: campanasAbiertas.length },
-      { etiqueta: 'Labores por hacer', valor: pendientes.length },
-      { etiqueta: 'Cosechado (t)', valor: formatCantidad(toneladas, 't') },
-      { etiqueta: 'Insumos sin stock', valor: insumosSinStock },
-      { etiqueta: 'Siembras atrasadas', valor: atrasadas },
+      { etiqueta: 'campañas abiertas', valor: campanasAbiertas.length },
+      { etiqueta: 'labores por hacer', valor: pendientes.length },
+      { etiqueta: 'cosechado', valor: formatCantidad(toneladas, 't') },
+      { etiqueta: 'insumos sin stock', valor: insumosSinStock },
+      { etiqueta: 'siembras atrasadas', valor: atrasadas },
     ],
   };
 
@@ -123,9 +126,18 @@ export default function DashboardPage() {
     <section className="feature-page">
       <div className="inicio-hero">
         <PaisajeHero noche={momento === 'noche'} />
-        <p className="eyebrow">{NOMBRE_ROL[rol].toUpperCase()}</p>
-        <h1>{SALUDO_HORA[momento]}, {sesion?.nombreCompleto.split(' ')[0]}</h1>
-        <p>{SALUDO[rol]}</p>
+        <p className="eyebrow">{SALUDO_HORA[momento]}, {sesion?.nombreCompleto.split(' ')[0]} · {NOMBRE_ROL[rol]}</p>
+        {clima ? (
+          <>
+            <h1>{clima.frase} en {clima.lugar}</h1>
+            <p>{clima.consejo}</p>
+          </>
+        ) : (
+          <>
+            <h1>Su campo hoy</h1>
+            <p>{SALUDO[rol]}</p>
+          </>
+        )}
         <span className="inicio-hero__fecha"><CalendarDays size={15} aria-hidden />{fechaLarga}</span>
       </div>
 
@@ -135,7 +147,14 @@ export default function DashboardPage() {
         <>
           {rol === 'ADMINISTRADOR' && <RecorridoInicial />}
           <ActivarAvisos />
-          <StatsGrid stats={stats[rol]} />
+          {EN_CAMPO.includes(rol) && <FranjaParcelas parcelas={parcelas} campanas={campanas} cultivos={cultivos} predios={predios} hoy={hoy} />}
+          <ul className="inicio-datos">
+            {stats[rol].map((s) => (
+              <li key={s.etiqueta} className={s.etiqueta.includes('atrasad') || s.etiqueta.includes('sin ') ? (Number(s.valor) > 0 ? 'inicio-datos--ojo' : '') : ''}>
+                <strong>{s.valor}</strong> {s.etiqueta}
+              </li>
+            ))}
+          </ul>
           <AvisosInicio avisos={avisos} />
           {puede('costos.ver') && <AsistentePanel />}
           {puede('costos.ver') && <ResumenSemanal />}

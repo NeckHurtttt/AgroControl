@@ -663,3 +663,32 @@ button, input, select, textarea { font: inherit; }
 .operador { padding: 1.5rem; }
 .doble-factor { display: grid; gap: 0.6rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--color-divider); }
 .doble-factor img { background: #fff; border-radius: var(--radius-input); }
+
+/* Inicio de campo: franja de parcelas y datos en una línea (en vez de tarjetas tipo banco) */
+.franja-parcelas { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: 1rem 1.25rem; }
+.franja-parcelas h2 { margin: 0 0 .75rem; font-size: 1rem; }
+.franja-parcelas__tierra { display: flex; gap: 4px; min-height: 84px; border-radius: var(--radius-lg); overflow: hidden; }
+.franja-parcelas__lote {
+  flex: 1 1 0; min-width: 64px; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
+  padding: .55rem .65rem; color: #fff; text-decoration: none; font-size: .8rem;
+  background-image: repeating-linear-gradient(100deg, rgba(255,255,255,.10) 0 2px, transparent 2px 14px);
+  transition: filter .15s;
+}
+.franja-parcelas__lote:hover { filter: brightness(1.08); }
+.franja-parcelas__lote strong { font-size: .95rem; }
+.franja-parcelas__lote span { opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.franja-parcelas__lote--creciendo { background-color: #4f8a35; }
+.franja-parcelas__lote--planificada { background-color: #a88d5c; }
+.franja-parcelas__lote--atrasada { background-color: #b5523a; }
+.franja-parcelas__lote--cosechada { background-color: #c99a34; }
+.franja-parcelas__lote--libre { background-color: #7d6a52; }
+.franja-parcelas__leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .7rem 0 0; padding: 0; list-style: none; font-size: .8rem; color: var(--color-text-subtle); }
+.franja-parcelas__leyenda li { display: flex; align-items: center; gap: .35rem; }
+.franja-parcelas__punto { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.inicio-datos { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.inicio-datos li { padding: .35rem .8rem; border-radius: var(--radius-pill); background: var(--color-primary-soft); color: var(--color-text); font-size: .88rem; }
+.inicio-datos li strong { color: var(--color-primary-text); font-size: 1rem; }
+.inicio-datos .inicio-datos--ojo { background: var(--color-danger-bg); }
+.inicio-datos .inicio-datos--ojo strong { color: var(--color-danger-text); }
+.paisaje__surco { stroke-width: 2.2; opacity: .75; }
+@media (max-width: 640px) { .franja-parcelas__tierra { flex-wrap: wrap; } .franja-parcelas__lote { flex-basis: 40%; } }
