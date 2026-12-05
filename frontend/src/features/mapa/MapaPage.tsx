@@ -5,7 +5,7 @@ import PageHeading from '../../components/common/PageHeading';
 import Button from '../../components/ui/Button';
 import { useCarga } from '../../hooks/useCarga';
 import { useAuth } from '../auth/context/useAuth';
-import { COLOR_CULTIVO, hectareas, insertarPunto, mapaService, metrosTexto, perimetroM, poligonoDeKml, seCruza, solapeHa, superficieTexto, type Mapa, type Punto } from './mapaService';
+import { COLOR_CULTIVO, hectareas, insertarPunto, kmlDe, mapaService, metrosTexto, perimetroM, poligonoDeKml, seCruza, solapeHa, superficieTexto, type Mapa, type Punto } from './mapaService';
 
 const SANTA_CRUZ: Punto = [-17.4, -63.1];
 // Los nombres los escribe el usuario: se escapan antes de ponerlos en el HTML del popup
@@ -181,6 +181,18 @@ export default function MapaPage() {
   };
 
   const seleccionada = datos?.parcelas.find((p) => String(p.id) === parcelaId);
+  // KML de la parcela elegida (o de todas las ubicadas) para Google Earth, Avenza o el GPS del técnico
+  const descargarKml = () => {
+    const lotes = (seleccionada?.contorno ? [seleccionada] : datos?.parcelas ?? []).filter((p) => p.contorno)
+      .map((p) => ({ nombre: `${p.predio} · ${p.codigo}`, detalle: `${p.cultivo ?? 'Sin cultivo'} · ${superficieTexto(hectareas(p.contorno as Punto[]))}`, contorno: p.contorno as Punto[] }));
+    if (lotes.length === 0) { setAviso('No hay lotes delineados para exportar.'); return; }
+    const url = URL.createObjectURL(new Blob([kmlDe(lotes)], { type: 'application/vnd.google-earth.kml+xml' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = lotes.length === 1 ? `${lotes[0].nombre.replace(/[^\p{L}\p{N}-]+/gu, '_')}.kml` : 'lotes-agrocontrol.kml';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
   const forma = vivo ?? puntos;
   const superficie = forma && forma.length >= 3 ? hectareas(forma) : null;
   const cruzado = !!forma && forma.length >= 4 && seCruza(forma);
@@ -232,6 +244,13 @@ export default function MapaPage() {
       )}
       {datos && datos.parcelas.every((p) => p.latitud === null) && (
         <p className="muted">Todavía ninguna parcela tiene ubicación. {editar ? 'Elija una y dibuje su contorno o importe su KML.' : 'Pídale al jefe de campo que las ubique.'}</p>
+      )}
+      {datos && datos.parcelas.some((p) => p.contorno) && puntos === null && (
+        <div className="exportar">
+          <Button variant="secondary" size="sm" type="button" onClick={descargarKml}>
+            {seleccionada?.contorno ? `Descargar KML de ${seleccionada.codigo}` : 'Descargar KML de los lotes'}
+          </Button>
+        </div>
       )}
       <div ref={contenedor} className="mapa" role="application" aria-label="Mapa de parcelas" />
       <p className="muted leyenda-mapa">

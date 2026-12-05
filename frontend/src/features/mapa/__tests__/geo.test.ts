@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hectareas, insertarPunto, perimetroM, seCruza, solapeHa, superficieTexto, type Punto } from '../geo';
+import { hectareas, insertarPunto, kmlDe, perimetroM, poligonoDeKml, seCruza, solapeHa, superficieTexto, type Punto } from '../geo';
 
 describe('superficie del contorno', () => {
   it('muestra metros cuadrados y hectáreas', () => {
@@ -37,5 +37,15 @@ describe('validaciones del contorno', () => {
     const b: Punto[] = [[0, l / 2], [0, l * 1.5], [l, l * 1.5], [l, l / 2]];
     expect(solapeHa(a, b)).toBeCloseTo(0.5, 1);
     expect(solapeHa(a, [[5, 5], [5, 6], [6, 6]])).toBe(0);
+  });
+});
+
+describe('exportar KML', () => {
+  it('se vuelve a leer igual con poligonoDeKml', () => {
+    const contorno: Punto[] = [[-17.32, -63.17], [-17.32, -63.16], [-17.33, -63.16]];
+    const kml = kmlDe([{ nombre: 'San José · P-01 <A&B>', detalle: '40 ha', contorno }]);
+    expect(kml).toContain('San José · P-01 &lt;A&amp;B&gt;');
+    expect(kml).toContain('-63.17,-17.32,0'); // lng,lat
+    expect(poligonoDeKml(kml)).toEqual(contorno);
   });
 });

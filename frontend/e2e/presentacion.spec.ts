@@ -11,7 +11,7 @@ test.describe('primera vez en este dispositivo', () => {
     for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Siguiente' }).click();
     await page.getByRole('button', { name: 'Empezar' }).click();
     await page.reload();
-    await expect(page.getByRole('heading', { name: /Sergio/ })).toBeVisible();
+    await expect(page.getByText(/^(Buen día|Buenas tardes|Buenas noches), Sergio/)).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
 
     await page.locator('.topbar__avatar-boton').click();

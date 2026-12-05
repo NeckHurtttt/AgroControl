@@ -15,7 +15,9 @@ export default defineConfig({
     baseURL: 'http://localhost:5173',
     trace: 'retain-on-failure',
     // La presentación de bienvenida tiene su propio recorrido; en los demás ya fue vista.
-    storageState: { cookies: [], origins: [{ origin: 'http://localhost:5173', localStorage: [{ name: 'agrocontrol.presentacionVista', value: '1' }] }] },
+    storageState: { cookies: [], origins: [{ origin: 'http://localhost:5173', localStorage: [{ name: 'agrocontrol.presentacionVista', value: '1' },
+      // Los recorridos navegan por la lista completa (.sidebar); los otros modos los prueba navegacion.spec.ts
+      { name: 'agrocontrol.navegacion.v2', value: 'lateral' }] }] },
   },
   projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
   webServer: {

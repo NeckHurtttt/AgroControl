@@ -93,3 +93,15 @@ export function solapeHa(a: Punto[], b: Punto[]): number {
 }
 
 export const metrosTexto = (m: number) => `${Math.round(m).toLocaleString('es-BO')} m`;
+
+const escXml = (t: string) => t.replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c] as string);
+
+/** KML (Google Earth, Avenza, GPS) con un polígono por lote: coordenadas "lng,lat,0" y el anillo cerrado. */
+export function kmlDe(lotes: { nombre: string; detalle?: string; contorno: Punto[] }[]): string {
+  const marcas = lotes.filter((l) => l.contorno.length >= 3).map((l) => {
+    const anillo = [...l.contorno, l.contorno[0]].map(([lat, lng]) => `${lng},${lat},0`).join(' ');
+    return `  <Placemark><name>${escXml(l.nombre)}</name>${l.detalle ? `<description>${escXml(l.detalle)}</description>` : ''}`
+      + `<Polygon><outerBoundaryIs><LinearRing><coordinates>${anillo}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>AgroControl</name>\n${marcas.join('\n')}\n</Document></kml>\n`;
+}
