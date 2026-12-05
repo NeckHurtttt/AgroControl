@@ -48,12 +48,16 @@ const GRUPOS: { nombre: string; color: string; entradas: Entrada[] }[] = [
 // Lo que importa hoy. Si una consulta falla (sin red, rol sin permiso), el panel muestra lo que sí llegó.
 const consultarHoy = async () => {
   const [labores, mapa] = await Promise.all([gestionApi.labores().catch(() => null), gestionApi.mapa().catch(() => null)]);
+  const lugar = (parcelaId: number) => {
+    const p = mapa?.parcelas.find((x) => x.id === parcelaId);
+    return p ? `${p.predio} · ${p.codigo}` : null;
+  };
   const hoy = hoyLocal();
   const pendientes = (labores ?? []).filter((l) => l.estado !== "EJECUTADA" && l.estado !== "CANCELADA")
     .sort((a, b) => a.fechaPlan.localeCompare(b.fechaPlan));
   return {
     urgentes: labores ? pendientes.filter((l) => l.fechaPlan <= hoy).length : null,
-    proximas: pendientes.slice(0, 2),
+    proximas: pendientes.slice(0, 2).map((l) => ({ ...l, lugar: lugar(l.parcelaId) })),
     incidencias: mapa ? mapa.incidencias.filter((i) => i.estado !== "RESUELTA" && i.estado !== "ANULADA").length : null,
     sinUbicar: mapa ? mapa.parcelas.filter((p) => p.latitud === null).length : null,
   };
@@ -106,7 +110,8 @@ export default function MenuRemoto() {
           const cuando = cuandoToca(l.fechaPlan, hoyLocal());
           return (
             <Renglon key={l.id} icono={ClipboardList} color={cuando?.atrasada ? PALETTE.inactivo : PALETTE.acento} titulo={nombreLabor(l.tipo)}
-              detalle={cuando && !cuando.atrasada ? cuando.texto : undefined} alerta={cuando?.atrasada ? cuando.texto : undefined} alPulsar={() => ir("labores")} />
+              detalle={[l.lugar, cuando && !cuando.atrasada ? cuando.texto : null].filter(Boolean).join(" · ") || undefined}
+              alerta={cuando?.atrasada ? cuando.texto : undefined} alPulsar={() => ir("labores")} />
           );
         })}
       </View>
@@ -123,6 +128,10 @@ export default function MenuRemoto() {
         );
       })}
       <Boton tipo="peligro" icono={LogOut} texto="Cerrar sesión" alPulsar={() => void cerrar()} />
+      <Text style={[estilos.texto, { textAlign: "center", color: PALETTE.acento, textDecorationLine: "underline", paddingVertical: 8 }]}
+        accessibilityRole="link" onPress={() => router.push({ pathname: "/", params: { practica: "1" } })}>
+        Práctica sin servidor (datos de ejemplo)
+      </Text>
     </Pantalla>
   );
 }

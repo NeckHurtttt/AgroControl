@@ -79,6 +79,9 @@ cd frontend && npm install && npm run dev        # 3. en otra terminal: web en h
 - **Web** (*Mapa*): elegir la parcela y *Dibujar contorno* (un clic por esquina), *Importar KML* o *Ajustar contorno*: las esquinas se arrastran, los puntos del medio agregan una y doble clic quita. Muestra en vivo los **m², las hectáreas y el perímetro**, deshace con `Ctrl Z`, no deja guardar un borde que se cruza consigo mismo y avisa si el lote se monta sobre otro (más de 500 m² en común).
 - **Celular** (*Mapa*): tocar un lote lo acerca y muestra sus m², hectáreas y perímetro. *Delinear* / *Ajustar borde* funciona **con el dedo** o **caminando con el GPS**: se recorre el borde y la app marca un punto cada pocos metros (descarta lecturas imprecisas).
 - Lo pueden hacer el administrador y el jefe de campo; el resto solo ve el mapa. Al guardar, la superficie de la parcela pasa a ser la del dibujo.
+- **Descargar KML** (web) del lote elegido o de todos, para Google Earth, Avenza o el GPS del técnico.
+- **Reportar un problema desde el mapa** (celular): se toca el lugar exacto y la incidencia queda ubicada ahí aunque no tenga foto.
+- **Mapa sin señal** (celular): *Guardar mapa sin señal* baja las imágenes satelitales de los lotes; en el campo, sin conexión, se ven los lotes y el satélite con la fecha en que se guardaron.
 - Los datos de ejemplo (`db/demo/V29_1`) traen lotes trazados sobre campos reales cerca de Montero y Warnes.
 
 **Buscar con `Ctrl K` y elegir cómo navegar**
@@ -203,7 +206,7 @@ Qué rol entra a cada ruta lo decide `SecurityConfig`. El detalle de cada petici
 
 | Módulo | Rutas principales | Para qué |
 |---|---|---|
-| Mapa | `GET /api/mapa`, `PUT /api/parcelas/{id}/geo` | Contorno y centro de cada parcela sobre imagen satelital; rechaza (400) el contorno que se cruza consigo mismo; con `actualizarArea` la superficie pasa a ser la del dibujo |
+| Mapa | `GET /api/mapa`, `PUT /api/parcelas/{id}/geo`, `PUT /api/incidencias/{id}/ubicacion` | Contorno y centro de cada parcela sobre imagen satelital; rechaza (400) el contorno que se cruza consigo mismo; con `actualizarArea` la superficie pasa a ser la del dibujo; la incidencia puede guardar el punto exacto marcado en el mapa (V30) |
 | Costos | `/api/campanas/{id}/costos` (gastos, presupuesto, precio) | Cuánto cuesta y cuánto deja cada campaña |
 | Finanzas | `/api/finanzas/...` (tipo de cambio, cuentas, ventas, comparativo, libro) | Deudas, pagos y ventas de grano |
 | Almacenes | `/api/almacenes/...`, `/api/recetas`, `/api/labores/{id}/orden` | Depósitos, traspasos, lotes por vencer, recetas y órdenes con firma |

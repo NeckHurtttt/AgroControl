@@ -12,6 +12,9 @@ import { LEAFLET_CSS, LEAFLET_JS } from "./leaflet.generado";
 //                 terminar()                  quita el borde editable
 //                 yo(lat, lng, precision)     marca dónde está el teléfono
 //                 enfocar(id)                 acerca el mapa a un lote
+//                 marcar(si)                  el próximo toque devuelve {t:"punto", p:[lat,lng]} (reportar un problema ahí)
+//                 precargar()                 baja las imágenes de los lotes (zoom 13–17) a la caché del WebView,
+//                                             avisando {t:"precarga", hechos, total}; sirven luego sin señal
 export function paginaMapa(mapa: Mapa): string {
   const datos = JSON.stringify(mapa).replace(/</g, "\\u003c");
   return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><style>${LEAFLET_CSS}
@@ -31,13 +34,15 @@ var C={Soya:'#4ADE80','Maíz':'#FACC15',Sorgo:'#FB923C',Trigo:'#FDE68A'};
 d.parcelas.forEach(function(p){if(p.latitud===null)return;var c=C[p.cultivo]||'#FFFFFF';
 var s=p.contorno?L.polygon(p.contorno,{color:c,weight:3,fillOpacity:.18}):L.circleMarker([p.latitud,p.longitud],{color:c,radius:11});
 s.bindTooltip(p.codigo,{permanent:true,direction:'center',className:'etq'});
-s.on('click',function(e){L.DomEvent.stop(e);if(!edit){avisar({t:'tocar',id:p.id});window.enfocar(p.id)}});s.addTo(g);capas[p.id]=s});
+s.on('click',function(e){L.DomEvent.stop(e);if(marcando){avisar({t:'punto',p:[e.latlng.lat,e.latlng.lng]});return}if(!edit){avisar({t:'tocar',id:p.id});window.enfocar(p.id)}});s.addTo(g);capas[p.id]=s});
 d.incidencias.forEach(function(i){var k=L.circleMarker([i.latitud,i.longitud],{color:'#fff',fillColor:'#DC2626',fillOpacity:1,weight:2,radius:9});
 var e=document.createElement('div'),t=document.createElement('b'),q=document.createElement('div');t.textContent=i.tipo;q.textContent=i.descripcion;e.append(t,q);k.bindPopup(e).addTo(g)});
 function lejos(){m.getContainer().classList.toggle('lejos',m.getZoom()<14)}m.on('zoomend',lejos);
 var abajo=[0,Math.round(window.innerHeight*.4)];// el panel de la app tapa la parte de abajo
 if(g.getLayers().length)m.fitBounds(g.getBounds(),{maxZoom:16,paddingTopLeft:[24,24],paddingBottomRight:abajo});else m.setView([-17.4,-63.2],10);lejos();
-m.on('click',function(){if(!edit)avisar({t:'tocar',id:null})});
+var marcando=false;
+m.on('click',function(e){if(marcando){avisar({t:'punto',p:[e.latlng.lat,e.latlng.lng]});return}if(!edit)avisar({t:'tocar',id:null})});
+window.marcar=function(si){marcando=si;m.getContainer().style.cursor=si?'crosshair':''};
 
 var edit=null,capaEd=L.layerGroup().addTo(m),dedo=false,yoM=null,yoC=null;
 function dibujar(p){capaEd.clearLayers();edit=p;if(!p)return;
@@ -53,6 +58,15 @@ m.on('click',function(e){if(edit&&dedo)avisar({t:'forma',p:edit.concat([[e.latln
 window.editar=function(p,conDedo){dedo=conDedo;dibujar(p);if(p.length>2)m.fitBounds(L.polygon(p).getBounds(),{paddingTopLeft:[30,30],paddingBottomRight:abajo})};
 window.ponerForma=function(p){dibujar(p)};
 window.terminar=function(){dibujar(null)};
+window.precargar=function(){if(!g.getLayers().length)return;var b=g.getBounds().pad(.25),u=[];
+ for(var z=13;z<=17;z++){var n=Math.pow(2,z),tx=function(l){return Math.floor((l+180)/360*n)},
+  ty=function(a){var r=a*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};
+  for(var x=tx(b.getWest());x<=tx(b.getEast());x++)for(var y=ty(b.getNorth());y<=ty(b.getSouth());y++)
+   u.push('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x)}
+ u=u.slice(0,1500);var hechos=0,i=0,total=u.length;avisar({t:'precarga',hechos:0,total:total});
+ function sig(){if(i>=u.length)return;var im=new Image();im.onload=im.onerror=function(){hechos++;
+  if(hechos%25===0||hechos===total)avisar({t:'precarga',hechos:hechos,total:total});sig()};im.src=u[i++]}
+ for(var k=0;k<6;k++)sig()};
 window.enfocar=function(id){var s=capas[id];if(!s)return;if(s.getBounds)m.fitBounds(s.getBounds(),{paddingTopLeft:[30,30],paddingBottomRight:abajo});else m.setView(s.getLatLng(),16)};
 window.yo=function(a,b,pr){var ll=[a,b];if(!yoM){yoC=L.circle(ll,{radius:pr||10,color:'#3B82F6',weight:1,fillOpacity:.15}).addTo(m);yoM=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#3B82F6',fillOpacity:1}).addTo(m)}
  else{yoM.setLatLng(ll);yoC.setLatLng(ll);yoC.setRadius(pr||10)}if(m.getZoom()<17)m.setView(ll,17);else m.panTo(ll)};

@@ -1,18 +1,49 @@
 import * as Location from "expo-location";
 import { useRouter, type Href } from "expo-router";
-import { Footprints, Hand, MapPin, Pause, Pencil, Play, Save, Undo2, X } from "lucide-react-native";
+import { CloudDownload, Footprints, Hand, MapPin, Pause, Pencil, Play, Save, TriangleAlert, Undo2, X } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { Aviso, Boton, EstadoConsulta, Pantalla, estilos } from "../../../components/ui";
 import { agregarPorGps, hectareas, metrosTexto, perimetroM, seCruza, superficieTexto, type Punto } from "../../../domain/formato";
-import { puedeDelinear } from "../../../domain/gestion";
+import { puedeDelinear, puedeVer } from "../../../domain/gestion";
+import { useConexion } from "../../../hooks/useConexion";
 import { useConsulta } from "../../../hooks/useConsulta";
 import { gestionApi } from "../../../infra/http/gestionApi";
 import { registrarError } from "../../../infra/log/registro";
 import { paginaMapa } from "../../../infra/mapa/paginaMapa";
+import { guardarMapa, leerMapa } from "../../../offline/mapaGuardado";
 import { useAuth } from "../../../state/AuthContext";
 import { FUENTE, PALETTE } from "../../../theme/palette";
+
+// Con señal guarda el mapa para el campo; sin señal muestra el último guardado (y su fecha).
+const consultar = async () => {
+  try {
+    const mapa = await gestionApi.mapa();
+    void guardarMapa(mapa);
+    return { mapa, guardadoEl: null as string | null };
+  } catch (e) {
+    const guardado = await leerMapa();
+    if (!guardado) throw e;
+    return { mapa: guardado.mapa, guardadoEl: guardado.fecha };
+  }
+};
+
+// Lote que contiene el punto (o el más cercano a su centro): el problema se reporta en esa parcela.
+const loteDe = (p: Punto, parcelas: readonly { id: number; latitud: number | null; longitud: number | null; contorno: Punto[] | null }[]) => {
+  const adentro = (c: Punto[]) => {
+    let d = false;
+    for (let i = 0, j = c.length - 1; i < c.length; j = i++) {
+      if ((c[i][0] > p[0]) !== (c[j][0] > p[0]) && p[1] < ((c[j][1] - c[i][1]) * (p[0] - c[i][0])) / (c[j][0] - c[i][0]) + c[i][1]) d = !d;
+    }
+    return d;
+  };
+  const conBorde = parcelas.find((x) => x.contorno && adentro(x.contorno));
+  if (conBorde) return conBorde.id;
+  const ubicadas = parcelas.filter((x) => x.latitud !== null && x.longitud !== null);
+  ubicadas.sort((a, b) => Math.hypot(a.latitud! - p[0], a.longitud! - p[1]) - Math.hypot(b.latitud! - p[0], b.longitud! - p[1]));
+  return ubicadas[0]?.id ?? null;
+};
 
 type Edicion = { id: number; nombre: string; modo: "dedo" | "gps"; pasos: Punto[][]; caminando: boolean };
 
@@ -23,9 +54,17 @@ const esPuntos = (p: unknown): p is Punto[] =>
 export default function MapaPantalla() {
   const router = useRouter();
   const { sesion } = useAuth();
-  const puede = puedeDelinear(sesion?.rol);
-  const { datos, cargando, error, recargar } = useConsulta(gestionApi.mapa);
+  const conectado = useConexion();
+  const consulta = useConsulta(consultar);
+  const { cargando, error, recargar } = consulta;
+  const datos = consulta.datos?.mapa ?? null;
+  // Sin señal (o mirando el mapa guardado) solo se mira: reportar y delinear necesitan el servidor
+  const enLinea = conectado !== false && !consulta.datos?.guardadoEl;
+  const reporta = enLinea && puedeVer(sesion?.rol, "incidencias");
+  const puede = enLinea && puedeDelinear(sesion?.rol);
   const html = useMemo(() => (datos ? paginaMapa(datos) : ""), [datos]);
+  const [marcando, setMarcando] = useState(false);
+  const [precarga, setPrecarga] = useState<{ hechos: number; total: number } | null>(null);
   // WebView<object>: con el genérico por defecto (undefined) los tipos de react-native-webview vuelven las props "never"
   const web = useRef<WebView<object>>(null);
   const reloj = useRef<Location.LocationSubscription | null>(null);
@@ -118,10 +157,18 @@ export default function MapaPantalla() {
   };
 
   const alMensaje = (e: WebViewMessageEvent) => {
-    let m: { t?: unknown; id?: unknown; p?: unknown };
+    let m: { t?: unknown; id?: unknown; p?: unknown; hechos?: unknown; total?: unknown };
     try { m = JSON.parse(e.nativeEvent.data) as typeof m; } catch { return; }
     if (m.t === "tocar") { setElegida(typeof m.id === "number" ? m.id : null); setAviso(null); }
     if (m.t === "forma" && esPuntos(m.p)) cambiarForma(m.p, true);
+    if (m.t === "punto" && esPuntos([m.p]) && datos) {
+      const p = m.p as unknown as Punto;
+      setMarcando(false);
+      llamar("marcar(false)");
+      const parcela = loteDe(p, datos.parcelas);
+      router.push({ pathname: "/remoto/incidencias/nueva", params: { lat: String(p[0]), lng: String(p[1]), ...(parcela ? { parcelaId: String(parcela) } : {}) } });
+    }
+    if (m.t === "precarga" && typeof m.hechos === "number" && typeof m.total === "number") setPrecarga({ hechos: m.hechos, total: m.total });
   };
 
   if (!datos) return <Pantalla><EstadoConsulta cargando={cargando} error={error} alReintentar={recargar} /></Pantalla>;
@@ -138,6 +185,9 @@ export default function MapaPantalla() {
         originWhitelist={["about:blank"]}
         source={{ html }}
         onMessage={alMensaje}
+        // Sin señal usa las imágenes guardadas aunque estén vencidas; con señal, las normales
+        cacheEnabled
+        cacheMode={conectado === false ? "LOAD_CACHE_ELSE_NETWORK" : "LOAD_DEFAULT"}
         // Los enlaces (créditos del mapa) se abren en el navegador, nunca dentro de la app
         onShouldStartLoadWithRequest={(r) => {
           if (r.url.startsWith("https://")) void Linking.openURL(r.url);
@@ -147,8 +197,17 @@ export default function MapaPantalla() {
 
       <View style={[s.panel, { paddingBottom: 16 }]}>
         {aviso && <Aviso tipo={aviso.tipo} texto={aviso.texto} />}
+        {consulta.datos?.guardadoEl && !ed && (
+          <Aviso texto={`Sin señal: lotes guardados el ${new Date(consulta.datos.guardadoEl).toLocaleDateString("es-BO")}. Los cambios necesitan conexión.`} />
+        )}
 
-        {ed ? (
+        {marcando ? (
+          <>
+            <Text style={s.grande}>Toque en el mapa dónde está el problema</Text>
+            <Text style={s.ayuda}>Acerque el mapa con dos dedos para marcar el lugar exacto. Luego describe el problema y le saca foto.</Text>
+            <Boton tipo="borde" icono={X} texto="Cancelar" alPulsar={() => { setMarcando(false); llamar("marcar(false)"); }} />
+          </>
+        ) : ed ? (
           <>
             <Text style={s.sobre}>Delineando {ed.nombre}</Text>
             <Text style={s.grande} accessibilityLiveRegion="polite">{puntos.length >= 3 ? superficieTexto(ha) : "Marque al menos 3 esquinas"}</Text>
@@ -176,6 +235,7 @@ export default function MapaPantalla() {
             <Text style={s.detalle}>
               {parcela.contorno ? `${superficieTexto(hectareas(parcela.contorno))} · perímetro ${metrosTexto(perimetroM(parcela.contorno))}` : parcela.areaHa ? `${parcela.areaHa} ha (sin borde dibujado)` : "Sin borde dibujado"}
             </Text>
+            {reporta && <Boton tipo="borde" icono={TriangleAlert} texto="Reportar un problema aquí" alPulsar={() => { setMarcando(true); llamar("marcar(true)"); }} />}
             <View style={s.fila}>
               <View style={estilos.flex}><Boton tipo="borde" texto="Ver ficha" alPulsar={() => router.push(`/remoto/parcelas/${parcela.id}` as Href)} /></View>
               {puede && <View style={estilos.flex}><Boton icono={Pencil} texto={parcela.contorno ? "Ajustar borde" : "Delinear"} alPulsar={() => empezar(parcela.id, `${parcela.predio} · ${parcela.codigo}`, parcela.contorno)} /></View>}
@@ -184,6 +244,15 @@ export default function MapaPantalla() {
         ) : (
           <>
             <Text style={s.ayuda}>Toque un lote para ver sus metros cuadrados y su perímetro.</Text>
+            <View style={[s.fila, { flexWrap: "wrap" }]}>
+              {reporta && <Chip icono={TriangleAlert} texto="Reportar un problema" alPulsar={() => { setMarcando(true); llamar("marcar(true)"); }} />}
+              {conectado !== false && (
+                <Chip icono={CloudDownload}
+                  texto={precarga ? (precarga.hechos < precarga.total ? `Guardando mapa ${Math.round((precarga.hechos / Math.max(1, precarga.total)) * 100)} %` : "Mapa guardado para usar sin señal") : "Guardar mapa sin señal"}
+                  apagada={precarga !== null && precarga.hechos < precarga.total}
+                  alPulsar={() => { setPrecarga({ hechos: 0, total: 1 }); llamar("precargar()"); }} />
+              )}
+            </View>
             {sinUbicar.length > 0 && (
               <>
                 <Text style={s.sobre}>{sinUbicar.length} lote(s) sin delinear{puede ? ": toque uno para dibujarlo" : ""}</Text>
