@@ -707,3 +707,9 @@ button, input, select, textarea { font: inherit; }
 .menu-acciones__lista > button:hover { background: var(--color-surface-hover); }
 .menu-acciones__lista > .menu-acciones__peligro { color: var(--color-danger); border-top: 1px solid var(--color-border); border-radius: 0 0 8px 8px; }
 .code-cell--nombre { letter-spacing: 0; }
+
+/* Código de la parcela sobre su lote en el mapa */
+.leaflet-tooltip.mapa-etiqueta { background: rgba(20, 32, 24, 0.72); color: #fff; border: 0; border-radius: 6px; padding: 1px 6px;
+  font-weight: 800; font-size: 0.72rem; box-shadow: none; }
+.leaflet-tooltip.mapa-etiqueta::before { display: none; }
+.mapa--lejos .leaflet-tooltip.mapa-etiqueta { display: none; }

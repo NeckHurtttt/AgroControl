@@ -30,11 +30,16 @@ export default function MapaPage() {
     if (!contenedor.current || mapa.current) return;
     const m = L.map(contenedor.current, { center: SANTA_CRUZ, zoom: 9 });
     const satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19, attribution: 'Imagen © Esri, Maxar, Earthstar Geographics',
+      // En el campo boliviano Esri no tiene fotos más allá de ~17: se amplía la última en vez de quedar gris.
+      maxZoom: 19, maxNativeZoom: 17, attribution: 'Imagen © Esri, Maxar, Earthstar Geographics',
     }).addTo(m);
     const calles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
     L.control.layers({ Satélite: satelite, Calles: calles }).addTo(m);
     capa.current = L.layerGroup().addTo(m);
+    // De lejos los códigos se encimarían: solo se muestran ya acercado.
+    const etiquetas = () => m.getContainer().classList.toggle('mapa--lejos', m.getZoom() < 14);
+    m.on('zoomend', etiquetas);
+    etiquetas();
     mapa.current = m;
     return () => { m.remove(); mapa.current = null; };
   }, []);
@@ -53,7 +58,11 @@ export default function MapaPage() {
       const color = (p.cultivo && COLOR_CULTIVO[p.cultivo]) || '#3182ce';
       const texto = `<strong>${esc(p.predio)} · ${esc(p.codigo)}</strong><br>${p.cultivo ? esc(p.cultivo) : 'Sin campaña abierta'}${p.areaHa ? ` · ${p.areaHa} ha` : ''}<br><a href="/parcelas/${p.id}">Ver parcela</a>`;
       if (p.contorno) {
-        L.polygon(p.contorno, { color, weight: 2, fillOpacity: 0.25 }).bindPopup(texto).addTo(g);
+        // Halo blanco debajo y borde fino del color del cultivo: se ve el lote real a través del relleno.
+        L.polygon(p.contorno, { color: '#fff', weight: 4, opacity: 0.85, fill: false, interactive: false }).addTo(g);
+        L.polygon(p.contorno, { color, weight: 2, fillColor: color, fillOpacity: 0.18 })
+          .bindTooltip(esc(p.codigo), { permanent: true, direction: 'center', className: 'mapa-etiqueta' })
+          .bindPopup(texto).addTo(g);
         p.contorno.forEach((pt) => limites.push(pt));
       } else if (p.latitud !== null && p.longitud !== null) {
         L.circleMarker([p.latitud, p.longitud], { radius: 8, color }).bindPopup(texto).addTo(g);
@@ -66,7 +75,7 @@ export default function MapaPage() {
         .bindPopup(`<strong>${i.tipo.toLowerCase()}</strong> · ${i.gravedad.toLowerCase()} · ${i.estado.toLowerCase().replace('_', ' ')}<br>${esc(i.descripcion)}${i.gpsDeFoto ? '<br><small>📍 ubicación de la foto</small>' : ''}`)
         .addTo(g);
     });
-    if (limites.length > 0) m.fitBounds(L.latLngBounds(limites), { padding: [30, 30], maxZoom: 15 });
+    if (limites.length > 0) m.fitBounds(L.latLngBounds(limites), { padding: [40, 40], maxZoom: 16 });
   }, [datos]);
 
   // Dibujo: cada clic agrega un vértice
