@@ -72,6 +72,20 @@ La APK abre sin Metro ni Expo Go. Va firmada con la clave de depuración: sirve 
 `usesCleartextTraffic` está activado porque el backend de clase usa `http://`; en producción corresponde HTTPS.
 En la nube: `eas build -p android --profile preview` (APK) o `production` (AAB).
 
+## Abrir en Android Studio
+
+La carpeta `android/` está en el repo: es un proyecto Gradle nativo normal.
+
+1. `npm ci` dentro de `agrocontrol-mobile/` (Gradle lee `node_modules`).
+2. Android Studio → **Open** → elegir `agrocontrol-mobile` (así se ve el código TypeScript de `src/` y el nativo de `android/`).
+   Aceptar **Link Gradle project** sobre `android/settings.gradle` y esperar el *Gradle Sync*.
+   La vista **Project** (no *Android*) muestra todas las carpetas.
+3. Para probar en el emulador o el teléfono: en otra terminal `npx expo start`, y en Android Studio **Run ▶** (variante `debug`).
+4. Para la APK sin Metro: **Build → Generate App Bundles or APKs → Build APK(s)** con la variante `release`
+   (*Build Variants* → `app` → `release`). Sale en `android/app/build/outputs/apk/release/app-release.apk`.
+
+Si se cambia `app.json` o se agrega un módulo nativo, regenerar con `npx expo prebuild -p android --clean`.
+
 ## Conectar con el backend
 
 - Emulador: `http://10.0.2.2:8080` (valor por defecto).
