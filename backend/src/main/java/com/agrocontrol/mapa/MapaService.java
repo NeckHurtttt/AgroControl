@@ -54,12 +54,12 @@ public class MapaService {
                 rs.getObject(8) == null ? null : rs.getLong(8), rs.getString(9)));
         List<IncidenciaGeo> incidencias = jdbc.query("""
                 SELECT i.id_incidencia, i.id_parcela, i.tipo, i.gravedad, i.estado, i.descripcion, i.fecha,
-                       coalesce(f.latitud, p.latitud), coalesce(f.longitud, p.longitud), f.latitud IS NOT NULL
+                       coalesce(f.latitud, i.latitud, p.latitud), coalesce(f.longitud, i.longitud, p.longitud), f.latitud IS NOT NULL
                 FROM agrocontrol.incidencia i JOIN agrocontrol.parcela p ON p.id_parcela = i.id_parcela
                 LEFT JOIN LATERAL (SELECT latitud, longitud FROM agrocontrol.incidencia_foto
                                    WHERE id_incidencia = i.id_incidencia AND latitud IS NOT NULL LIMIT 1) f ON true
                 WHERE i.estado NOT IN ('ANULADA') AND i.fecha >= now() - interval '180 days'
-                  AND coalesce(f.latitud, p.latitud) IS NOT NULL
+                  AND coalesce(f.latitud, i.latitud, p.latitud) IS NOT NULL
                 ORDER BY i.fecha DESC""", (rs, i) -> new IncidenciaGeo(rs.getLong(1), rs.getLong(2), rs.getString(3),
                 rs.getString(4), rs.getString(5), rs.getString(6), rs.getObject(7, LocalDateTime.class), rs.getBigDecimal(8),
                 rs.getBigDecimal(9), rs.getBoolean(10)));
@@ -94,6 +94,16 @@ public class MapaService {
                 actualizarArea, area, area, parcelaId);
         if (filas == 0) throw new RecursoNoEncontradoException("No existe la parcela " + parcelaId);
         return mapa().parcelas().stream().filter(p -> p.id().equals(parcelaId)).findFirst().orElseThrow();
+    }
+
+    /** Punto del problema marcado en el mapa al reportarlo (V30). */
+    @Transactional
+    @Auditable(entidad = "INCIDENCIA", accion = "UBICAR")
+    public void ubicarIncidencia(Long incidenciaId, BigDecimal latitud, BigDecimal longitud) {
+        if (jdbc.update("UPDATE agrocontrol.incidencia SET latitud = ?, longitud = ? WHERE id_incidencia = ?",
+                latitud.setScale(6, RoundingMode.HALF_UP), longitud.setScale(6, RoundingMode.HALF_UP), incidenciaId) == 0) {
+            throw new RecursoNoEncontradoException("No existe la incidencia " + incidenciaId);
+        }
     }
 
     @Transactional
