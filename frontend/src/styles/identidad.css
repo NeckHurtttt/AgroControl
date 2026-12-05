@@ -206,22 +206,22 @@ rect.v-linea { fill: var(--color-border-strong); stroke: none; }
 .paisaje__loma2 { fill: rgba(255, 255, 255, 0.16); }
 .paisaje__surco { fill: none; stroke: rgba(255, 255, 255, 0.18); stroke-width: 2; }
 
-.rieles { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
-.riel { min-width: 0; }
-.riel__titulo { margin: 0 0 6px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-.riel__titulo strong { font-family: var(--font-titulo); color: var(--color); font-size: 1.05rem; }
-.riel__titulo span { color: var(--color-text-muted); font-size: 0.85rem; }
-.riel__pista { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 10px; scrollbar-width: thin; }
-.riel__tarjeta { position: relative; flex: none; scroll-snap-align: start; width: 190px; min-height: 128px; padding: 14px; border-radius: 20px; text-decoration: none; color: var(--color-text);
+.carriles { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.carril { min-width: 0; }
+.carril__titulo { margin: 0 0 6px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.carril__titulo strong { font-family: var(--font-titulo); color: var(--color); font-size: 1.05rem; }
+.carril__titulo span { color: var(--color-text-muted); font-size: 0.85rem; }
+.carril__pista { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 10px; scrollbar-width: thin; }
+.carril__tarjeta { position: relative; flex: none; scroll-snap-align: start; width: 190px; min-height: 128px; padding: 14px; border-radius: 20px; text-decoration: none; color: var(--color-text);
   background: var(--color-surface); border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); display: grid; align-content: start; gap: 4px; transition: transform 0.18s, box-shadow 0.18s; }
-.riel__tarjeta::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 5px; border-radius: 20px 20px 0 0; background: var(--color); }
-.riel__tarjeta:hover { transform: translateY(-4px) rotate(-0.5deg); box-shadow: var(--shadow-md); }
-.riel__tarjeta strong { font-family: var(--font-titulo); font-size: 1.05rem; }
-.riel__tarjeta small { color: var(--color-text-muted); font-size: 0.82rem; }
-.riel__icono { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--claro); color: var(--color); margin-bottom: 4px; }
-:root[data-theme="dark"] .riel__icono { background: var(--color-surface-hover); }
-.riel__flecha { position: absolute; right: 12px; bottom: 12px; color: var(--color); opacity: 0; transition: opacity 0.15s, transform 0.15s; }
-.riel__tarjeta:hover .riel__flecha { opacity: 1; transform: translateX(2px); }
+.carril__tarjeta::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 5px; border-radius: 20px 20px 0 0; background: var(--color); }
+.carril__tarjeta:hover { transform: translateY(-4px) rotate(-0.5deg); box-shadow: var(--shadow-md); }
+.carril__tarjeta strong { font-family: var(--font-titulo); font-size: 1.05rem; }
+.carril__tarjeta small { color: var(--color-text-muted); font-size: 0.82rem; }
+.carril__icono { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--claro); color: var(--color); margin-bottom: 4px; }
+:root[data-theme="dark"] .carril__icono { background: var(--color-surface-hover); }
+.carril__flecha { position: absolute; right: 12px; bottom: 12px; color: var(--color); opacity: 0; transition: opacity 0.15s, transform 0.15s; }
+.carril__tarjeta:hover .carril__flecha { opacity: 1; transform: translateX(2px); }
 
 /* ---------- Barra inferior (celular) ---------- */
 .barra-inferior { display: none; }
@@ -305,4 +305,4 @@ rect.v-linea { fill: var(--color-border-strong); stroke: none; }
 .riel__item small { display: block; color: var(--color-text-muted); font-size: 0.76rem; }
 .riel__item:hover { background: var(--color-surface-hover); }
 .riel__item--activo { background: var(--color-primary-soft); }
-@media (max-width: 820px) { .riel { display: none; } }
+@media (max-width: 820px) { .riel { display: none; } .app-shell--iconos { grid-template-columns: minmax(0, 1fr) !important; } }

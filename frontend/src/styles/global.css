@@ -445,7 +445,9 @@ button, input, select, textarea { font: inherit; }
   color: var(--color-primary);
 }
 
-.dashboard-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+/* Flex en vez de grid: la última fila se estira y no queda una tarjeta sola con hueco al lado. */
+.dashboard-grid { display: flex; flex-wrap: wrap; }
+.dashboard-grid > * { flex: 1 1 300px; min-width: 0; }
 .list-card { display: flex; flex-direction: column; box-shadow: var(--shadow-sm); }
 .list-card h3 { display: flex; align-items: center; gap: 8px; }
 .list-card h3 svg { color: var(--color-primary); }
@@ -642,7 +644,7 @@ button, input, select, textarea { font: inherit; }
 .ventanas { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; }
 
 /* Primeros pasos */
-.recorrido__pasos { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+.recorrido__pasos { margin: 0.9rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
 .recorrido__pasos li { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .recorrido__pasos li.hecho span { color: var(--color-text-muted); text-decoration: line-through; }
 
@@ -692,3 +694,16 @@ button, input, select, textarea { font: inherit; }
 .inicio-datos .inicio-datos--ojo strong { color: var(--color-danger-text); }
 .paisaje__surco { stroke-width: 2.2; opacity: .75; }
 @media (max-width: 640px) { .franja-parcelas__tierra { flex-wrap: wrap; } .franja-parcelas__lote { flex-basis: 40%; } }
+
+/* Menú "Más" de acciones por fila (components/ui/MenuAcciones). */
+.table-actions--fila { flex-wrap: nowrap; align-items: center; }
+.menu-acciones { position: relative; }
+.menu-acciones > summary { list-style: none; cursor: pointer; user-select: none; }
+.menu-acciones > summary::-webkit-details-marker { display: none; }
+.menu-acciones[open] > summary { background: var(--color-surface-hover); }
+.menu-acciones__lista { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; min-width: 170px; display: grid; gap: 2px; padding: 6px;
+  border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); box-shadow: var(--shadow-md); }
+.menu-acciones__lista > button { justify-content: flex-start; width: 100%; border: 0; background: none; padding: 8px 10px; border-radius: 8px; text-align: left; }
+.menu-acciones__lista > button:hover { background: var(--color-surface-hover); }
+.menu-acciones__lista > .menu-acciones__peligro { color: var(--color-danger); border-top: 1px solid var(--color-border); border-radius: 0 0 8px 8px; }
+.code-cell--nombre { letter-spacing: 0; }

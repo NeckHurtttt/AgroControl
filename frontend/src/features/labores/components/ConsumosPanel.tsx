@@ -8,6 +8,7 @@ import FocoAbonos from '../../sugerencias/FocoAbonos';
 import type { ConsumoLabor, Labor } from '../models/Labor';
 import { laborService } from '../services/laborService';
 import Button from '../../../components/ui/Button';
+import { nombreLabor } from '../models/Labor';
 
 // crypto.randomUUID solo existe en HTTPS o localhost; por IP de la red local se usa el respaldo
 function nuevaClave(): string {
@@ -82,7 +83,7 @@ export default function ConsumosPanel({ labor, insumos, cultivo, puedeRegistrar,
 
   return (
     <div className="entity-form">
-      <h3 className="panel-title">Insumos usados en {labor.tipo.replace(/_/g, ' ').toLowerCase()} (labor #{labor.id})</h3>
+      <h3 className="panel-title">Insumos usados en {nombreLabor(labor.tipo).toLowerCase()} (labor #{labor.id})</h3>
 
       {puedeRegistrar && <FocoAbonos cultivo={cultivo} tipoLabor={labor.tipo} insumos={insumos} />}
       {loading && <p className="muted">Cargando consumos...</p>}

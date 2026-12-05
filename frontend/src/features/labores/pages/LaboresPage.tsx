@@ -37,6 +37,7 @@ import type { AsignacionLabor, Labor } from '../models/Labor';
 import { laborService } from '../services/laborService';
 import Button from '../../../components/ui/Button';
 import EmptyState from '../../../components/ui/EmptyState';
+import { nombreLabor } from '../models/Labor';
 
 // Para el operario el backend ya devuelve solo sus labores asignadas (RN-05);
 // las asignaciones y los roles solo se piden si el rol planifica.
@@ -131,7 +132,7 @@ export default function LaboresPage() {
   const visibles = labores.filter((labor) =>
     (!filtroCampana || labor.campanaId === Number(filtroCampana))
     && (filtroEstado === 'ATRASADA' ? laborPendiente(labor) && labor.fechaPlan < hoy : !filtroEstado || labor.estado === filtroEstado)
-    && coincideBusqueda(busqueda, labor.tipo.replace(/_/g, ' '), nombreCampana(labor), operarios(labor)));
+    && coincideBusqueda(busqueda, nombreLabor(labor.tipo), nombreCampana(labor), operarios(labor)));
   const { pagina, props: paginacion } = usePaginacion(visibles, `${filtroCampana}|${filtroEstado}|${busqueda}`);
   const pendientes = visibles.filter(laborPendiente).length;
   const [accionError, setAccionError] = useState('');
@@ -232,7 +233,7 @@ export default function LaboresPage() {
       {ejecutando && (
         <FechaAccionPanel
           key={ejecutando.id}
-          titulo={`Ejecutar ${ejecutando.tipo.replace(/_/g, ' ').toLowerCase()} (labor #${ejecutando.id})`}
+          titulo={`Ejecutar ${nombreLabor(ejecutando.tipo).toLowerCase()} (labor #${ejecutando.id})`}
           etiqueta="Fecha de ejecución"
           textoBoton="Marcar como ejecutada"
           onCancelar={() => setEjecutando(null)}
@@ -312,7 +313,7 @@ export default function LaboresPage() {
               titulo="Labores"
               filas={visibles}
               columnas={[
-                { titulo: 'Tipo', valor: (l) => l.tipo.replace(/_/g, ' ') },
+                { titulo: 'Tipo', valor: (l) => nombreLabor(l.tipo) },
                 { titulo: 'Campaña', valor: nombreCampana },
                 { titulo: 'Fecha plan', valor: (l) => formatFecha(l.fechaPlan) },
                 { titulo: 'Ejecución', valor: (l) => formatFecha(l.fechaEjecucion) },

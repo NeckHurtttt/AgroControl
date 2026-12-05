@@ -16,6 +16,7 @@ import { diasAtraso } from '../../shared/utils/resumenInicio';
 import { formatCantidad, formatFecha } from '../../utils/formato';
 import ListaHechos from './ListaHechos';
 import { hechosPorParcela } from './hechos';
+import { nombreLabor } from '../../features/labores/models/Labor';
 
 export function Fila({ icono: Icono, children }: { icono: LucideIcon; children: ReactNode }) {
   return (
@@ -52,7 +53,7 @@ export function TarjetaLabores({ rol, labores, campanas, catalogos, hoy }: Tarje
             return (
               <li key={labor.id}>
                 <Fila icono={iconoLabor(labor.tipo)}>
-                  <strong>{labor.tipo.replace(/_/g, ' ')}</strong>
+                  <strong>{nombreLabor(labor.tipo)}</strong>
                   <br />
                   <small className="muted">
                     {campanaLabor ? etiquetaCampana(campanaLabor, catalogos) : `Campaña ${labor.campanaId}`}
