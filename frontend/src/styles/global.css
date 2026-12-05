@@ -692,25 +692,3 @@ button, input, select, textarea { font: inherit; }
 .inicio-datos .inicio-datos--ojo strong { color: var(--color-danger-text); }
 .paisaje__surco { stroke-width: 2.2; opacity: .75; }
 @media (max-width: 640px) { .franja-parcelas__tierra { flex-wrap: wrap; } .franja-parcelas__lote { flex-basis: 40%; } }
-
-/* Inicio: la estancia dibujada */
-.finca { position: relative; border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--color-border); aspect-ratio: 900 / 520; max-height: 560px; }
-.finca svg { width: 100%; height: 100%; display: block; }
-.finca__pasto { fill: #cfe3a8; } .finca__cielo { fill: #bfe0f2; } .finca__sol { fill: #ffd66b; } .finca__loma { fill: #9cc47a; }
-.finca__camino { fill: none; stroke: #c9b48a; stroke-width: 26; stroke-linecap: round; }
-:root[data-theme="dark"] .finca__pasto { fill: #4a5a33; } :root[data-theme="dark"] .finca__cielo { fill: #1f2b3a; }
-:root[data-theme="dark"] .finca__sol { fill: #e8e2c8; } :root[data-theme="dark"] .finca__loma { fill: #3e4d2b; } :root[data-theme="dark"] .finca__camino { stroke: #6d5f47; }
-.finca__lote { stroke: rgba(0, 0, 0, 0.25); stroke-width: 2; }
-.finca__lote-texto { font: 700 13px var(--font-base, system-ui); fill: #fff; paint-order: stroke; stroke: rgba(0, 0, 0, 0.35); stroke-width: 3px; pointer-events: none; }
-.finca__cartel rect { fill: #fffdf8; stroke: rgba(0, 0, 0, 0.12); transition: fill 0.15s; }
-.finca__cartel text { font: 700 14px var(--font-base, system-ui); fill: #2a2b24; text-anchor: middle; transition: fill 0.15s; }
-.finca__lugar { cursor: pointer; outline: none; transition: filter 0.15s, transform 0.15s; }
-.finca__lugar:hover, .finca__lugar:focus-visible { filter: brightness(1.08) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25)); }
-.finca__lugar:hover .finca__cartel rect, .finca__lugar:focus-visible .finca__cartel rect { fill: var(--color-primary); }
-.finca__lugar:hover .finca__cartel text, .finca__lugar:focus-visible .finca__cartel text { fill: #fff; }
-.finca__lugar--cerrado { opacity: 0.45; }
-.finca__alerta { animation: latido 1.6s ease-in-out infinite; transform-origin: 360px 318px; }
-@keyframes latido { 50% { transform: scale(1.15); } }
-.finca__ayuda { position: absolute; left: 14px; bottom: 10px; margin: 0; padding: 6px 12px; border-radius: 10px; background: color-mix(in srgb, var(--color-surface) 90%, transparent); font-size: 0.85rem; }
-@media (prefers-reduced-motion: reduce) { .finca__alerta { animation: none; } }
-@media (max-width: 640px) { .finca { aspect-ratio: auto; height: 420px; } }
