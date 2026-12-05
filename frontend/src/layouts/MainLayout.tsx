@@ -5,6 +5,7 @@ import AvisoPrueba from '../features/empresa/AvisoPrueba';
 import AvisoSinGuardar from '../components/common/AvisoSinGuardar';
 import Header from '../components/common/Header';
 import Sidebar from '../components/common/Sidebar';
+import SidebarIconos from '../components/navegacion/SidebarIconos';
 import BarraInferior from '../components/navegacion/BarraInferior';
 import BarraTarjetas from '../components/navegacion/BarraTarjetas';
 import BuscadorRapido from '../components/navegacion/BuscadorRapido';
@@ -38,6 +39,7 @@ export default function MainLayout() {
   return (
     <div className={`app-shell app-shell--${modo}`}>
       {modo === 'lateral' && <Sidebar />}
+      {modo === 'iconos' && <SidebarIconos />}
       <div className="app-shell__main">
         <Header />
         {modo === 'tarjetas' && <BarraTarjetas />}

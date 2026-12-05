@@ -9,7 +9,7 @@ import { NOMBRE_ROL } from '../features/auth/permisos';
 import type { Catalogos } from '../features/campanas/utils/etiquetas';
 import { resumenPor } from '../features/campanas/utils/rendimiento';
 import { useCarga } from '../hooks/useCarga';
-import { campanaAbierta, laborPendiente, sinAnulados } from '../shared/utils/estados';
+import { campanaAbierta, incidenciaAbierta, laborPendiente, sinAnulados } from '../shared/utils/estados';
 import { cosechasPorVenir, incidenciasGraves, insumosPorReponer, laboresAtrasadas, siembrasAtrasadas } from '../shared/utils/resumenInicio';
 import { formatArea } from '../utils/area';
 import { formatCantidad, hoyISO } from '../utils/formato';
@@ -17,6 +17,7 @@ import { AvisosInicio } from './inicio/Avisos';
 import PaisajeHero from './inicio/PaisajeHero';
 import { useClimaHoy } from './inicio/ClimaHoy';
 import FranjaParcelas from './inicio/FranjaParcelas';
+import FincaInicio from './inicio/FincaInicio';
 import RielesSecciones from './inicio/RielesSecciones';
 import { construirAvisos } from './inicio/construirAvisos';
 import { cargarResumen, vacio } from './inicio/cargarResumen';
@@ -147,6 +148,10 @@ export default function DashboardPage() {
         <>
           {rol === 'ADMINISTRADOR' && <RecorridoInicial />}
           <ActivarAvisos />
+          {EN_CAMPO.includes(rol) && (
+            <FincaInicio parcelas={parcelas} campanas={campanas} cultivos={cultivos} hoy={hoy}
+              incidenciasAbiertas={incidencias.filter(incidenciaAbierta).length} temperatura={clima?.frase.split(' y ')[0] ?? null} />
+          )}
           {EN_CAMPO.includes(rol) && <FranjaParcelas parcelas={parcelas} campanas={campanas} cultivos={cultivos} predios={predios} hoy={hoy} />}
           <ul className="inicio-datos">
             {stats[rol].map((s) => (

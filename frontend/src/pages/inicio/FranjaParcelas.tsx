@@ -1,20 +1,9 @@
 import { Link } from 'react-router';
 import type { Campana } from '../../features/campanas/models/Campana';
+import { estadoDe, NOMBRE, type Estado } from './estadoParcela';
 import type { Cultivo } from '../../features/cultivos/models/Cultivo';
 import type { Parcela } from '../../features/parcelas/models/Parcela';
 import type { Predio } from '../../features/predios/models/Predio';
-
-type Estado = 'atrasada' | 'creciendo' | 'planificada' | 'cosechada' | 'libre';
-const NOMBRE: Record<Estado, string> = {
-  creciendo: 'En campo', planificada: 'Por sembrar', atrasada: 'Siembra atrasada', cosechada: 'Cosechada', libre: 'Libre',
-};
-
-function estadoDe(campanas: Campana[], hoy: string): { estado: Estado; campana?: Campana } {
-  const abierta = campanas.find((c) => c.estado === 'EN_CURSO') ?? campanas.find((c) => c.estado === 'PLANIFICADA');
-  if (abierta) return { estado: abierta.estado === 'EN_CURSO' ? 'creciendo' : abierta.fechaInicio < hoy ? 'atrasada' : 'planificada', campana: abierta };
-  const ultima = campanas.filter((c) => c.estado === 'FINALIZADA').sort((a, b) => (b.fechaFin ?? '').localeCompare(a.fechaFin ?? ''))[0];
-  return ultima ? { estado: 'cosechada', campana: ultima } : { estado: 'libre' };
-}
 
 interface Props { parcelas: Parcela[]; campanas: Campana[]; cultivos: Cultivo[]; predios: Predio[]; hoy: string }
 
