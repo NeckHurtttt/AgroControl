@@ -721,3 +721,4 @@ button, input, select, textarea { font: inherit; }
 .mapa-superficie { display: grid; gap: 0; padding: 6px 12px; border-radius: var(--radius-md); background: var(--color-primary-soft); color: var(--color-primary-text); }
 .mapa-superficie strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 .mapa-superficie small { color: var(--color-text-muted); }
+.state-card.aviso-montado { background: var(--color-warning-bg); color: var(--color-warning-text); border-color: transparent; }
