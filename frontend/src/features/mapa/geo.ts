@@ -27,3 +27,13 @@ export function hectareas(puntos: Punto[]): number {
 export const COLOR_CULTIVO: Record<string, string> = {
   Soya: '#2f855a', Maíz: '#d69e2e', Sorgo: '#c05621', Trigo: '#b7791f', Girasol: '#ecc94b', Chía: '#4a5568', Arroz: '#38a169', Frijol: '#975a16',
 };
+
+/** "400.000 m² · 40,00 ha": la superficie en las dos unidades que usa el agricultor. */
+export function superficieTexto(ha: number): string {
+  const m2 = Math.round(ha * 10000).toLocaleString('es-BO');
+  return `${m2} m² · ${ha.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha`;
+}
+
+/** Inserta un punto después del índice dado (para agregar vértices en el medio de un lado). */
+export const insertarPunto = (puntos: Punto[], despuesDe: number, punto: Punto): Punto[] =>
+  [...puntos.slice(0, despuesDe + 1), punto, ...puntos.slice(despuesDe + 1)];

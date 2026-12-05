@@ -713,3 +713,11 @@ button, input, select, textarea { font: inherit; }
   font-weight: 800; font-size: 0.72rem; box-shadow: none; }
 .leaflet-tooltip.mapa-etiqueta::before { display: none; }
 .mapa--lejos .leaflet-tooltip.mapa-etiqueta { display: none; }
+
+/* Edición del contorno: esquinas arrastrables y puntos para agregar */
+.vertice { background: #fff; border: 3px solid #f6e05e; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45); cursor: grab; }
+.vertice:active { cursor: grabbing; }
+.vertice--medio { background: rgba(255, 255, 255, 0.75); border-width: 2px; cursor: copy; }
+.mapa-superficie { display: grid; gap: 0; padding: 6px 12px; border-radius: var(--radius-md); background: var(--color-primary-soft); color: var(--color-primary-text); }
+.mapa-superficie strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.mapa-superficie small { color: var(--color-text-muted); }

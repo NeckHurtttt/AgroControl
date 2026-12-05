@@ -5,7 +5,7 @@ import PageHeading from '../../components/common/PageHeading';
 import Button from '../../components/ui/Button';
 import { useCarga } from '../../hooks/useCarga';
 import { useAuth } from '../auth/context/useAuth';
-import { COLOR_CULTIVO, hectareas, mapaService, poligonoDeKml, type Mapa, type Punto } from './mapaService';
+import { COLOR_CULTIVO, hectareas, insertarPunto, mapaService, poligonoDeKml, superficieTexto, type Mapa, type Punto } from './mapaService';
 
 const SANTA_CRUZ: Punto = [-17.4, -63.1];
 // Los nombres los escribe el usuario: se escapan antes de ponerlos en el HTML del popup
@@ -19,11 +19,13 @@ export default function MapaPage() {
   const contenedor = useRef<HTMLDivElement>(null);
   const mapa = useRef<L.Map | null>(null);
   const capa = useRef<L.LayerGroup | null>(null);
-  const dibujo = useRef<L.Polygon | null>(null);
   const [parcelaId, setParcelaId] = useState('');
   const [puntos, setPuntos] = useState<Punto[] | null>(null); // null = no se está dibujando
   const [actualizarArea, setActualizarArea] = useState(true);
   const [aviso, setAviso] = useState('');
+  // nuevo: cada clic en el mapa agrega una esquina. ajustar: se arrastran los puntos de un contorno existente.
+  const [modo, setModo] = useState<'nuevo' | 'ajustar'>('nuevo');
+  const [areaViva, setAreaViva] = useState<number | null>(null); // ha mientras se arrastra un punto
 
   // Crear el mapa una vez
   useEffect(() => {
@@ -56,7 +58,7 @@ export default function MapaPage() {
     });
     datos.parcelas.forEach((p) => {
       const color = (p.cultivo && COLOR_CULTIVO[p.cultivo]) || '#3182ce';
-      const texto = `<strong>${esc(p.predio)} · ${esc(p.codigo)}</strong><br>${p.cultivo ? esc(p.cultivo) : 'Sin campaña abierta'}${p.areaHa ? ` · ${p.areaHa} ha` : ''}<br><a href="/parcelas/${p.id}">Ver parcela</a>`;
+      const texto = `<strong>${esc(p.predio)} · ${esc(p.codigo)}</strong><br>${p.cultivo ? esc(p.cultivo) : 'Sin campaña abierta'}${p.contorno ? ` · ${superficieTexto(hectareas(p.contorno))}` : p.areaHa ? ` · ${p.areaHa} ha` : ''}<br><a href="/parcelas/${p.id}">Ver parcela</a>`;
       if (p.contorno) {
         // Halo blanco debajo y borde fino del color del cultivo: se ve el lote real a través del relleno.
         L.polygon(p.contorno, { color: '#fff', weight: 4, opacity: 0.85, fill: false, interactive: false }).addTo(g);
@@ -78,24 +80,74 @@ export default function MapaPage() {
     if (limites.length > 0) m.fitBounds(L.latLngBounds(limites), { padding: [40, 40], maxZoom: 16 });
   }, [datos]);
 
-  // Dibujo: cada clic agrega un vértice
+  // Dibujo y ajuste: puntos blancos arrastrables en cada esquina, puntos chicos en el medio de cada lado
+  // para agregar uno y doble clic para quitarlo. El área se recalcula mientras se arrastra.
   useEffect(() => {
     const m = mapa.current;
-    if (!m) return;
-    if (puntos === null) { dibujo.current?.remove(); dibujo.current = null; m.getContainer().style.cursor = ''; return; }
-    m.getContainer().style.cursor = 'crosshair';
-    dibujo.current?.remove();
-    dibujo.current = L.polygon(puntos, { color: '#f6e05e', weight: 3, dashArray: '6 4' }).addTo(m);
-    const clic = (e: L.LeafletMouseEvent) => setPuntos((prev) => (prev ? [...prev, [e.latlng.lat, e.latlng.lng]] : prev));
+    if (!m || puntos === null) return;
+    m.getContainer().style.cursor = modo === 'nuevo' ? 'crosshair' : '';
+    m.doubleClickZoom.disable();
+    const poligono = L.polygon(puntos, { color: '#f6e05e', weight: 3, dashArray: '6 4', fillOpacity: 0.15 }).addTo(m);
+    const marcas = L.layerGroup().addTo(m);
+    const actual = puntos.map((p) => L.latLng(p[0], p[1]));
+    const icono = (clase: string, lado: number) => L.divIcon({ className: clase, iconSize: [lado, lado] });
+
+    puntos.forEach((p, i) => {
+      L.marker(p, { icon: icono('vertice', 16), draggable: true, title: 'Arrastre para mover · doble clic para quitar' })
+        .on('drag', (e) => {
+          actual[i] = (e.target as L.Marker).getLatLng();
+          poligono.setLatLngs(actual);
+          if (actual.length >= 3) setAreaViva(hectareas(actual.map((l) => [l.lat, l.lng] as Punto)));
+        })
+        .on('dragend', () => { setAreaViva(null); setPuntos(actual.map((l) => [l.lat, l.lng] as Punto)); })
+        .on('dblclick', (e) => {
+          L.DomEvent.stop(e);
+          if (puntos.length <= 3 && modo === 'ajustar') { setAviso('Un lote necesita al menos 3 esquinas.'); return; }
+          setPuntos(puntos.filter((_, j) => j !== i));
+        })
+        .addTo(marcas);
+    });
+    if (puntos.length >= 3) {
+      puntos.forEach((a, i) => {
+        const b = puntos[(i + 1) % puntos.length];
+        const medio: Punto = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        L.marker(medio, { icon: icono('vertice vertice--medio', 11), title: 'Clic para agregar un punto aquí' })
+          .on('click', (e) => { L.DomEvent.stop(e); setPuntos(insertarPunto(puntos, i, medio)); })
+          .addTo(marcas);
+      });
+    }
+
+    const clic = (e: L.LeafletMouseEvent) => {
+      if (modo === 'nuevo') setPuntos((prev) => (prev ? [...prev, [e.latlng.lat, e.latlng.lng]] : prev));
+    };
     m.on('click', clic);
-    return () => { m.off('click', clic); };
-  }, [puntos]);
+    return () => {
+      m.off('click', clic);
+      poligono.remove();
+      marcas.remove();
+      m.doubleClickZoom.enable();
+      m.getContainer().style.cursor = '';
+    };
+  }, [puntos, modo]);
+
+  const empezar = (nuevoModo: 'nuevo' | 'ajustar') => {
+    const parcela = datos?.parcelas.find((p) => String(p.id) === parcelaId);
+    setModo(nuevoModo);
+    if (nuevoModo === 'ajustar' && parcela?.contorno) {
+      setPuntos(parcela.contorno);
+      mapa.current?.fitBounds(L.latLngBounds(parcela.contorno), { padding: [40, 40] });
+      setAviso('Arrastre los puntos blancos para seguir el borde real. Los chicos del medio agregan un punto; doble clic en uno lo quita.');
+    } else {
+      setPuntos([]);
+      setAviso('Haga clic en cada esquina del lote. Después puede arrastrar los puntos para afinar el borde.');
+    }
+  };
 
   const guardar = async (contorno: Punto[]) => {
     if (!parcelaId) { setAviso('Elija primero la parcela.'); return; }
     try {
       await mapaService.ubicar(Number(parcelaId), contorno, actualizarArea);
-      setAviso(`Contorno guardado (${hectareas(contorno).toFixed(1)} ha).`);
+      setAviso(`Contorno guardado: ${superficieTexto(hectareas(contorno))}.`);
       setPuntos(null);
       recargar();
     } catch (err) {
@@ -107,10 +159,14 @@ export default function MapaPage() {
     if (!archivo) return;
     const poligono = poligonoDeKml(await archivo.text());
     if (!poligono) { setAviso('El archivo no tiene un polígono.'); return; }
+    setModo('ajustar');
     setPuntos(poligono);
     mapa.current?.fitBounds(L.latLngBounds(poligono), { padding: [30, 30] });
-    setAviso(`KML leído: ${poligono.length} puntos, ${hectareas(poligono).toFixed(1)} ha. Revise y guarde.`);
+    setAviso(`KML leído: ${poligono.length} puntos, ${superficieTexto(hectareas(poligono))}. Puede arrastrar los puntos y luego guardar.`);
   };
+
+  const seleccionada = datos?.parcelas.find((p) => String(p.id) === parcelaId);
+  const superficie = areaViva ?? (puntos && puntos.length >= 3 ? hectareas(puntos) : null);
 
   return (
     <section className="feature-page">
@@ -125,13 +181,17 @@ export default function MapaPage() {
           </select></label>
           {puntos === null ? (
             <>
-              <Button variant="secondary" type="button" disabled={!parcelaId} onClick={() => { setPuntos([]); setAviso('Haga clic en cada esquina del lote.'); }}>Dibujar contorno</Button>
+              <Button variant="secondary" type="button" disabled={!parcelaId} onClick={() => empezar('nuevo')}>Dibujar contorno</Button>
+              {seleccionada?.contorno && <Button variant="secondary" type="button" onClick={() => empezar('ajustar')}>Ajustar contorno</Button>}
               <label className="boton-archivo">Importar KML<input type="file" accept=".kml,application/vnd.google-earth.kml+xml" onChange={(e) => importarKml(e.target.files?.[0])} disabled={!parcelaId} /></label>
             </>
           ) : (
             <>
-              <span>{puntos.length} puntos{puntos.length >= 3 ? ` · ${hectareas(puntos).toFixed(1)} ha` : ''}</span>
-              <Button variant="secondary" type="button" onClick={() => setPuntos(puntos.slice(0, -1))} disabled={puntos.length === 0}>Deshacer</Button>
+              <span className="mapa-superficie" aria-live="polite">
+                <strong>{superficie !== null ? superficieTexto(superficie) : 'Marque al menos 3 esquinas'}</strong>
+                <small>{puntos.length} puntos</small>
+              </span>
+              <Button variant="secondary" type="button" onClick={() => setPuntos(puntos.slice(0, -1))} disabled={puntos.length === 0 || modo === 'ajustar'}>Deshacer</Button>
               <label className="check"><input type="checkbox" checked={actualizarArea} onChange={(e) => setActualizarArea(e.target.checked)} /> Usar esta área como superficie</label>
               <Button type="button" disabled={puntos.length < 3} onClick={() => guardar(puntos)}>Guardar</Button>
               <Button variant="ghost" type="button" onClick={() => { setPuntos(null); setAviso(''); }}>Cancelar</Button>
