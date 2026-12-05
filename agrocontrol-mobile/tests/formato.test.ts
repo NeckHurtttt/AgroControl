@@ -46,3 +46,23 @@ describe("Medidas del lote", () => {
     expect(agregarPorGps(p, [0, lado / 10], 5)).toHaveLength(2); // 10 m
   });
 });
+
+describe("Lotes y fumigación", async () => {
+  const { loteDe } = await import("../src/domain/lotes");
+  const { ventanaParaHoy } = await import("../src/domain/gestion");
+  it("encuentra el lote que contiene el punto, o el más cercano", () => {
+    const lotes = [
+      { id: 1, latitud: 0.5, longitud: 0.5, contorno: [[0, 0], [0, 1], [1, 1], [1, 0]] as Punto[] },
+      { id: 2, latitud: 5, longitud: 5, contorno: null },
+    ];
+    expect(loteDe([0.3, 0.7], lotes)).toBe(1);
+    expect(loteDe([4.8, 5.1], lotes)).toBe(2);
+    expect(loteDe([1, 1], [])).toBeNull();
+  });
+  it("elige la ventana de hoy o la de mañana", () => {
+    const v = (desde: string) => ({ desde, hasta: desde, horas: 1 });
+    expect(ventanaParaHoy([v("2026-12-05T12:00"), v("2026-12-06T09:00")], "2026-12-05")?.cuando).toBe("hoy");
+    expect(ventanaParaHoy([v("2026-12-06T09:00")], "2026-12-05")).toEqual({ cuando: "mañana", ventana: v("2026-12-06T09:00") });
+    expect(ventanaParaHoy([v("2026-12-09T09:00")], "2026-12-05")).toBeNull();
+  });
+});

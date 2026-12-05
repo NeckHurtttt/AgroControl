@@ -39,12 +39,13 @@ export const GRUPOS: { nombre: string; color: string; entradas: Entrada[] }[] = 
 
 
 // La rueda en abanico: las 3 primeras quedan pegadas al pulgar.
-export type SeccionRueda = { ruta: string; titulo: string; detalle: string; icono: LucideIcon; modulo?: Modulo };
+// atajo: mantener el pulgar 1 segundo sobre la sección lo activa (vibra más fuerte) y al soltar va ahí.
+export type SeccionRueda = { ruta: string; titulo: string; detalle: string; icono: LucideIcon; modulo?: Modulo; atajo?: { texto: string; ruta: string } };
 const RUEDA: SeccionRueda[] = [
   { ruta: "/remoto", titulo: "Hoy", detalle: "Lo que toca hoy", icono: House },
-  { ruta: "/remoto/mapa", titulo: "Mapa", detalle: "Ver, medir y delinear lotes", icono: Map },
+  { ruta: "/remoto/mapa", titulo: "Mapa", detalle: "Ver, medir y delinear lotes", icono: Map, atajo: { texto: "Ir a donde estoy", ruta: "/remoto/mapa?yo=1" } },
   { ruta: "/remoto/labores", titulo: "Labores", detalle: "Empezar y marcar hechas", icono: ClipboardList, modulo: "labores" },
-  { ruta: "/remoto/incidencias/nueva", titulo: "Reportar", detalle: "Un problema con foto", icono: Camera, modulo: "incidencias" },
+  { ruta: "/remoto/incidencias/nueva", titulo: "Reportar", detalle: "Un problema con foto", icono: Camera, modulo: "incidencias", atajo: { texto: "Reportar donde estoy parado", ruta: "/remoto/incidencias/nueva?aqui=1" } },
   { ruta: "/remoto/incidencias", titulo: "Problemas", detalle: "Lo que falta resolver", icono: TriangleAlert, modulo: "incidencias" },
   { ruta: "/remoto/clima", titulo: "Clima", detalle: "Lluvia y cuándo fumigar", icono: CloudSun },
   { ruta: "/remoto/predios", titulo: "Predios", detalle: "Estancias y lotes", icono: LandPlot },

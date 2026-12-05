@@ -45,3 +45,13 @@ export function ventanasDeFumigacion(h: PronosticoHoras, ahora: string, horas = 
   }
   return ventanas.filter((v) => v.horas >= 2);
 }
+
+/** La ventana para fumigar que importa hoy: la primera de hoy, o la de mañana si hoy ya no hay. */
+export function ventanaParaHoy(ventanas: readonly Ventana[], hoy: string): { cuando: "hoy" | "mañana"; ventana: Ventana } | null {
+  const deHoy = ventanas.find((v) => v.desde.slice(0, 10) === hoy);
+  if (deHoy) return { cuando: "hoy", ventana: deHoy };
+  const manana = new Date(`${hoy}T12:00:00Z`);
+  manana.setUTCDate(manana.getUTCDate() + 1);
+  const deManana = ventanas.find((v) => v.desde.slice(0, 10) === manana.toISOString().slice(0, 10));
+  return deManana ? { cuando: "mañana", ventana: deManana } : null;
+}

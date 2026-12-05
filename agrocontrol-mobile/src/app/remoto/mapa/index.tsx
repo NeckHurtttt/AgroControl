@@ -1,5 +1,5 @@
 import * as Location from "expo-location";
-import { useRouter, type Href } from "expo-router";
+import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { CloudDownload, Footprints, Hand, MapPin, Pause, Pencil, Play, Save, TriangleAlert, Undo2, X } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -7,6 +7,7 @@ import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { Aviso, Boton, EstadoConsulta, Pantalla, estilos } from "../../../components/ui";
 import { agregarPorGps, hectareas, metrosTexto, perimetroM, seCruza, superficieTexto, type Punto } from "../../../domain/formato";
 import { puedeDelinear, puedeVer } from "../../../domain/gestion";
+import { loteDe } from "../../../domain/lotes";
 import { useConexion } from "../../../hooks/useConexion";
 import { useConsulta } from "../../../hooks/useConsulta";
 import { gestionApi } from "../../../infra/http/gestionApi";
@@ -30,22 +31,6 @@ const consultar = async () => {
   }
 };
 
-// Lote que contiene el punto (o el más cercano a su centro): el problema se reporta en esa parcela.
-const loteDe = (p: Punto, parcelas: readonly { id: number; latitud: number | null; longitud: number | null; contorno: Punto[] | null }[]) => {
-  const adentro = (c: Punto[]) => {
-    let d = false;
-    for (let i = 0, j = c.length - 1; i < c.length; j = i++) {
-      if ((c[i][0] > p[0]) !== (c[j][0] > p[0]) && p[1] < ((c[j][1] - c[i][1]) * (p[0] - c[i][0])) / (c[j][0] - c[i][0]) + c[i][1]) d = !d;
-    }
-    return d;
-  };
-  const conBorde = parcelas.find((x) => x.contorno && adentro(x.contorno));
-  if (conBorde) return conBorde.id;
-  const ubicadas = parcelas.filter((x) => x.latitud !== null && x.longitud !== null);
-  ubicadas.sort((a, b) => Math.hypot(a.latitud! - p[0], a.longitud! - p[1]) - Math.hypot(b.latitud! - p[0], b.longitud! - p[1]));
-  return ubicadas[0]?.id ?? null;
-};
-
 type Edicion = { id: number; nombre: string; modo: "dedo" | "gps"; pasos: Punto[][]; caminando: boolean };
 
 // Lo que llega de la página es texto: se valida antes de usarlo.
@@ -54,6 +39,7 @@ const esPuntos = (p: unknown): p is Punto[] =>
 
 export default function MapaPantalla() {
   const router = useRouter();
+  const { yo } = useLocalSearchParams<{ yo?: string }>(); // atajo de la rueda: "Ir a donde estoy"
   const { sesion } = useAuth();
   const conectado = useConexion();
   const consulta = useConsulta(consultar);
@@ -160,6 +146,22 @@ export default function MapaPantalla() {
     }
   };
 
+  // Atajo "Ir a donde estoy": una lectura del GPS al terminar de cargar el mapa
+  const ubicarme = async () => {
+    if (yo !== "1") return;
+    try {
+      if (!(await Location.requestForegroundPermissionsAsync()).granted) {
+        setAviso({ tipo: "error", texto: "Sin permiso de ubicación no se puede mostrar dónde está. Actívelo en Ajustes → Aplicaciones → AgroControl." });
+        return;
+      }
+      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+      llamar(`yo(${pos.coords.latitude}, ${pos.coords.longitude}, ${pos.coords.accuracy ?? 10})`);
+    } catch (e) {
+      registrarError("ubicarme en el mapa", e);
+      setAviso({ tipo: "error", texto: "No se pudo leer el GPS. Revise que la ubicación del teléfono esté encendida." });
+    }
+  };
+
   const alMensaje = (e: WebViewMessageEvent) => {
     let m: { t?: unknown; id?: unknown; p?: unknown; hechos?: unknown; total?: unknown };
     try { m = JSON.parse(e.nativeEvent.data) as typeof m; } catch { return; }
@@ -189,6 +191,7 @@ export default function MapaPantalla() {
         originWhitelist={["about:blank"]}
         source={{ html }}
         onMessage={alMensaje}
+        onLoadEnd={() => void ubicarme()}
         // Sin señal usa las imágenes guardadas aunque estén vencidas; con señal, las normales
         cacheEnabled
         cacheMode={conectado === false ? "LOAD_CACHE_ELSE_NETWORK" : "LOAD_DEFAULT"}

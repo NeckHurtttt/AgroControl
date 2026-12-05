@@ -35,9 +35,10 @@ export function RuedaNavegacion() {
   const [caja, setCaja] = useState({ w: 0, h: 0 });
   const [abierta, setAbierta] = useState(false);
   const [elegida, setElegida] = useState<number | null>(null);
+  const [atajo, setAtajo] = useState(false);
   const [apertura] = useState(() => new Animated.Value(0));
   // Los manejadores del gesto se crean una vez: leen lo último desde esta ref
-  const vivo = useRef({ elegida: null as number | null, movio: false, desde: { x: 0, y: 0 }, inicio: { x: 0, y: 0 }, abierta: false, posiciones, secciones, ruta });
+  const vivo = useRef({ elegida: null as number | null, atajo: false, reloj: null as ReturnType<typeof setTimeout> | null, movio: false, desde: { x: 0, y: 0 }, inicio: { x: 0, y: 0 }, abierta: false, posiciones, secciones, ruta });
   useEffect(() => {
     vivo.current.posiciones = posiciones;
     vivo.current.secciones = secciones;
@@ -52,15 +53,23 @@ export function RuedaNavegacion() {
   const cerrar = () => {
     vivo.current.abierta = false;
     vivo.current.elegida = null;
+    quitarAtajo();
     setElegida(null);
     Animated.timing(apertura, { toValue: 0, duration: 120, useNativeDriver: true }).start(() => setAbierta(false));
   };
-  const ir = (i: number) => {
-    const destino = vivo.current.secciones[i]?.ruta;
+  const quitarAtajo = () => {
+    if (vivo.current.reloj) clearTimeout(vivo.current.reloj);
+    vivo.current.reloj = null;
+    vivo.current.atajo = false;
+    setAtajo(false);
+  };
+  const ir = (i: number, conAtajo = vivo.current.atajo) => {
+    const sec = vivo.current.secciones[i];
+    const destino = conAtajo && sec?.atajo ? sec.atajo.ruta : sec?.ruta;
     const actual = vivo.current.ruta;
     cerrar();
     preferencias.marcarVista();
-    if (!destino || destino === actual) return;
+    if (!destino || (destino === actual && !conAtajo)) return;
     if (destino === "/remoto") router.dismissTo("/remoto");
     else if (actual === "/remoto") router.push(destino as Href);
     else router.replace(destino as Href); // entre secciones no se apila: Atrás vuelve a Hoy
@@ -69,7 +78,18 @@ export function RuedaNavegacion() {
     if (i === vivo.current.elegida) return;
     vivo.current.elegida = i;
     setElegida(i);
-    if (i !== null) Vibration.vibrate(12);
+    quitarAtajo();
+    if (i === null) return;
+    Vibration.vibrate(12);
+    // Quedarse 1 segundo sobre una sección con atajo lo activa
+    if (vivo.current.secciones[i]?.atajo) {
+      vivo.current.reloj = setTimeout(() => {
+        if (vivo.current.elegida !== i || !vivo.current.abierta) return;
+        vivo.current.atajo = true;
+        setAtajo(true);
+        Vibration.vibrate([0, 30, 60, 30]);
+      }, 1000);
+    }
   };
 
   // Toques del botón: se mide el dedo desde el centro del botón (dónde tocó + cuánto se movió en pantalla)
@@ -107,8 +127,10 @@ export function RuedaNavegacion() {
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: apertura }]}>
           <Pressable style={[StyleSheet.absoluteFill, s.velo]} onPress={cerrar} accessibilityRole="button" accessibilityLabel="Cerrar el menú" />
           <View style={s.rotulo} pointerEvents="none">
-            <Text style={s.rotuloTitulo} accessibilityLiveRegion="polite">{sel ? sel.titulo : "Deslice hasta una sección"}</Text>
-            <Text style={s.rotuloDetalle}>{sel ? sel.detalle : "o tóquela · soltar junto al botón cancela"}</Text>
+            <Text style={s.rotuloTitulo} accessibilityLiveRegion="polite">{sel ? (atajo && sel.atajo ? sel.atajo.texto : sel.titulo) : "Deslice hasta una sección"}</Text>
+            <Text style={s.rotuloDetalle}>
+              {!sel ? "o tóquela · soltar junto al botón cancela" : atajo ? "Suelte para ir" : sel.atajo ? `${sel.detalle} · quédese 1 s: ${sel.atajo.texto.toLowerCase()}` : sel.detalle}
+            </Text>
           </View>
           {secciones.map((sec, i) => {
             const p = posiciones[i];
@@ -116,9 +138,11 @@ export function RuedaNavegacion() {
             const Icono = sec.icono;
             return (
               <Animated.View key={sec.ruta} style={[s.burbujaCaja, { left: cx + p.x - BURBUJA / 2, top: cy + p.y - BURBUJA / 2, transform: [{ scale: escala }] }]}>
-                <Pressable accessibilityRole="button" accessibilityLabel={`${sec.titulo}: ${sec.detalle}`} onPress={() => ir(i)}
-                  style={[s.burbuja, on && s.burbujaOn]}>
-                  <Icono size={26} color={on ? PALETTE.oscuro : PALETTE.superficie} />
+                <Pressable accessibilityRole="button" accessibilityLabel={`${sec.titulo}: ${sec.detalle}`}
+                  accessibilityHint={sec.atajo ? `Mantenga apretado para: ${sec.atajo.texto}` : undefined}
+                  onPress={() => ir(i, false)} onLongPress={sec.atajo ? () => { Vibration.vibrate([0, 30, 60, 30]); ir(i, true); } : undefined}
+                  style={[s.burbuja, on && s.burbujaOn, on && atajo && s.burbujaAtajo]}>
+                  <Icono size={26} color={on && !atajo ? PALETTE.oscuro : PALETTE.superficie} />
                 </Pressable>
                 <Text style={[s.burbujaTexto, on && { color: PALETTE.trigo }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>{sec.titulo}</Text>
               </Animated.View>
@@ -165,6 +189,7 @@ const s = StyleSheet.create({
     backgroundColor: "rgba(255,253,248,0.14)", borderWidth: 2, borderColor: "rgba(255,255,255,0.3)",
   },
   burbujaOn: { backgroundColor: PALETTE.trigo, borderColor: PALETTE.superficie, transform: [{ scale: 1.22 }] },
+  burbujaAtajo: { backgroundColor: PALETTE.inactivo, borderColor: PALETTE.trigo, borderWidth: 4 },
   burbujaTexto: { marginTop: 4, width: 96, textAlign: "center", fontFamily: FUENTE.fuerte, fontSize: 12, color: PALETTE.superficie },
   boton: {
     position: "absolute", width: R * 2, height: R * 2, borderRadius: R, alignItems: "center", justifyContent: "center",
