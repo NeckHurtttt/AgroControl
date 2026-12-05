@@ -38,7 +38,9 @@ Tiene dos zonas, a propósito separadas:
 | **Mapa sin señal**: guarda el último mapa (`expo-file-system`) y baja las imágenes de los lotes (zoom 13–17, hasta 1500) a la caché del WebView; sin conexión usa `cacheMode` `LOAD_CACHE_ELSE_NETWORK`. Se borra al cerrar sesión | `src/offline/mapaGuardado.ts`, `src/infra/mapa/paginaMapa.ts` (`precargar`) |
 | Labores: nombres y estados legibles, fecha dd/mm/aaaa, "Atrasada · N días", contadores, búsqueda y confirmación antes de marcar como hecha | `src/app/remoto/labores/`, `src/domain/formato.ts` |
 | Clima, labores, insumos, maquinaria, personal y finanzas | `src/app/remoto/<módulo>/`, `src/infra/http/gestionApi.ts`, `src/domain/gestion.ts`, `src/models/gestion.ts` |
-| Diseño: paisaje, barra inferior, tarjetas | `src/components/Paisaje.tsx`, `BarraInferior.tsx`, `ui.tsx`, `src/theme/` |
+| **Rueda de navegación para una mano**: botón en la esquina del pulgar; mantener, deslizar hasta una sección (se ilumina y vibra) y soltar. Un toque la deja abierta para elegir con otro toque (también con TalkBack). Las 3 más usadas (Hoy, Mapa, Labores) quedan pegadas al pulgar; la mano se elige en *Todo*. No aparece en formularios ni al delinear | `src/components/navegacion/RuedaNavegacion.tsx`, `src/domain/rueda.ts`, `src/state/preferencias.ts` |
+| *Todo*: todas las secciones agrupadas, la mano de la rueda y cerrar sesión | `src/app/remoto/todo.tsx`, `src/components/navegacion/secciones.ts` |
+| Diseño: paisaje, tarjetas | `src/components/Paisaje.tsx`, `ui.tsx`, `src/theme/` |
 
 **Fotos:** el `fetch` de Expo 58 no acepta `{ uri, name, type }` en `FormData`. Se envía un `File` de `expo-file-system` (`incidenciasApi.ts`).
 

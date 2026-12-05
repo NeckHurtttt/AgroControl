@@ -14,6 +14,7 @@ import { registrarError } from "../../../infra/log/registro";
 import { paginaMapa } from "../../../infra/mapa/paginaMapa";
 import { guardarMapa, leerMapa } from "../../../offline/mapaGuardado";
 import { useAuth } from "../../../state/AuthContext";
+import { preferencias } from "../../../state/preferencias";
 import { FUENTE, PALETTE } from "../../../theme/palette";
 
 // Con señal guarda el mapa para el campo; sin señal muestra el último guardado (y su fecha).
@@ -79,6 +80,9 @@ export default function MapaPantalla() {
   // El GPS se apaga al salir de la pantalla o al terminar de delinear
   const pararGps = () => { reloj.current?.remove(); reloj.current = null; };
   useEffect(() => pararGps, []);
+  // Mientras se delinea o se marca un problema, el botón de la rueda taparía el panel
+  useEffect(() => { preferencias.ocultarRueda(ed !== null || marcando); }, [ed, marcando]);
+  useEffect(() => () => preferencias.ocultarRueda(false), []);
 
   const empezar = (id: number, nombre: string, contorno: Punto[] | null) => {
     setAviso(null);
@@ -195,7 +199,7 @@ export default function MapaPantalla() {
         }}
       />
 
-      <View style={[s.panel, { paddingBottom: 16 }]}>
+      <View style={[s.panel, { paddingBottom: ed || marcando ? 16 : 108 }]}>
         {aviso && <Aviso tipo={aviso.tipo} texto={aviso.texto} />}
         {consulta.datos?.guardadoEl && !ed && (
           <Aviso texto={`Sin señal: lotes guardados el ${new Date(consulta.datos.guardadoEl).toLocaleDateString("es-BO")}. Los cambios necesitan conexión.`} />

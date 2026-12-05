@@ -12,7 +12,7 @@ export function Pantalla({ children, alRefrescar, refrescando = false }: { child
   return (
     <KeyboardAvoidingView style={estilos.flex} behavior="padding" keyboardVerticalOffset={margen.top + 56}>
       <ScrollView
-        contentContainerStyle={[estilos.contenido, { paddingBottom: margen.bottom + 24 }]} keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[estilos.contenido, { paddingBottom: margen.bottom + 120 }]} keyboardShouldPersistTaps="handled"
         refreshControl={alRefrescar ? <RefreshControl refreshing={refrescando} onRefresh={alRefrescar} colors={[PALETTE.acento]} /> : undefined}
       >
         {children}
@@ -243,7 +243,7 @@ export const estilos = StyleSheet.create({
   accesoTexto: { fontFamily: FUENTE.fuerte, fontSize: 15, color: PALETTE.texto },
   flex: { flex: 1 },
   contenido: { padding: 18, gap: 14 },
-  lista: { padding: 18, paddingBottom: 104, gap: 12 },
+  lista: { padding: 18, paddingBottom: 130, gap: 12 },
   cabeceraLista: { gap: 10, marginBottom: 4 },
   bloque: { gap: 10 },
   formulario: { gap: 14 },
