@@ -31,7 +31,10 @@ Tiene dos zonas, a propósito separadas:
 
 | Pantalla | Archivos |
 |---|---|
-| Mapa satelital (WebView + Leaflet dentro de la APK; las imágenes sí necesitan internet) | `src/app/remoto/mapa/`, `src/infra/mapa/`, `scripts/empaquetar-leaflet.mjs` |
+| Inicio con **lo de hoy**: labores para hoy o atrasadas, problemas sin resolver, reportar con foto, lotes sin delinear y lo próximo (deslizar para actualizar) | `src/app/remoto/index.tsx`, `AccesoHoy` en `src/components/ui.tsx` |
+| Mapa satelital (WebView + Leaflet dentro de la APK; las imágenes sí necesitan internet). Tocar un lote muestra m², ha y perímetro | `src/app/remoto/mapa/`, `src/infra/mapa/`, `scripts/empaquetar-leaflet.mjs` |
+| **Delinear un lote** con el dedo (esquinas arrastrables, agregar en el medio, deshacer) o **caminando con GPS** (`expo-location`, un punto cada ≥ 5 m y precisión ≤ 25 m); guarda con `PUT /api/parcelas/{id}/geo`. Solo administrador y jefe de campo | `src/app/remoto/mapa/index.tsx`, `src/domain/formato.ts` (`agregarPorGps`, `seCruza`, `hectareas`) |
+| Labores: nombres y estados legibles, fecha dd/mm/aaaa, "Atrasada · N días", contadores, búsqueda y confirmación antes de marcar como hecha | `src/app/remoto/labores/`, `src/domain/formato.ts` |
 | Clima, labores, insumos, maquinaria, personal y finanzas | `src/app/remoto/<módulo>/`, `src/infra/http/gestionApi.ts`, `src/domain/gestion.ts`, `src/models/gestion.ts` |
 | Diseño: paisaje, barra inferior, tarjetas | `src/components/Paisaje.tsx`, `BarraInferior.tsx`, `ui.tsx`, `src/theme/` |
 
@@ -90,5 +93,6 @@ Solo el rol ADMINISTRADOR modifica predios y parcelas: la app oculta los botones
 ## Límites conocidos
 
 - No hay refresh token porque el backend no lo emite. La app lee el `exp` del JWT para cerrar la sesión a tiempo y avisar (también al volver del segundo plano). Quien valida el token es siempre el servidor (401).
+- Delinear caminando usa el GPS del teléfono solo con la app abierta (sin ubicación en segundo plano). En el campo el GPS de un celular tiene unos 3 a 10 m de error: conviene revisar el borde con el dedo antes de guardar.
 - La app está fija en vertical (`orientation: portrait`): es de uso en campo, con una mano. El texto respeta el tamaño de letra del sistema; solo la barra inferior (1,3×) y el título grande (1,5×) tienen tope para no desbordarse.
 - `usesCleartextTraffic` está activo porque el backend de clase usa `http://` en la red local. En producción corresponde HTTPS y desactivarlo.
