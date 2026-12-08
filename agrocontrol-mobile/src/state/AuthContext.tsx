@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 import { configurarConexion, conJson, limpiarUrl, pedir } from "../infra/http/apiClient";
+import { URL_POR_DEFECTO } from "../infra/http/config";
 import { ApiError } from "../infra/http/errores";
 import { registrarError } from "../infra/log/registro";
 import { borrarDatosLocales } from "../offline/cache";
@@ -42,6 +43,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .leer()
       .then((guardada) => {
         if (!guardada) return;
+        // Sesión de una versión vieja apuntando a la PC (localhost/IP): se descarta y se entra a la nube
+        if (limpiarUrl(guardada.url) !== limpiarUrl(URL_POR_DEFECTO)) return void sesionStorage.borrar();
         configurarConexion({ url: guardada.url, alExpirar: expirar });
         if (estaVencido(guardada.token)) return expirar(); // no se entra con un token que ya venció
         configurarConexion({ token: guardada.token });

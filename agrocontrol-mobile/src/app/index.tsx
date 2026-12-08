@@ -11,9 +11,10 @@ export default function Inicio() {
   const router = useRouter();
   const { sesion } = useAuth();
   const resumen = useResumenAgro();
-  // Con sesión abierta se va directo a lo de hoy; la práctica se abre a propósito desde el inicio (?practica=1)
+  // La app abre directo: con sesión, a lo de hoy; sin sesión, al login (servidor en la nube).
+  // La práctica local (guías 04-06, datos en memoria) solo se abre a propósito con ?practica=1.
   const { practica } = useLocalSearchParams<{ practica?: string }>();
-  if (sesion && !practica) return <Redirect href="/remoto" />;
+  if (!practica) return <Redirect href={sesion ? "/remoto" : "/login"} />;
   return (
     <Pantalla>
       <Hero sobre="AGROCONTROL" titulo="Su campo, en orden" texto={sesion ? `Sesión de ${sesion.nombreCompleto}.` : "Inicie sesión para ver sus predios."} />
