@@ -10,7 +10,7 @@ export default function EditarPredioRemoto() {
   const router = useRouter();
   const id = leerId(useLocalSearchParams<{ id: string }>().id);
   const consultar = useCallback(async () => (id === null ? null : prediosApi.obtener(id)), [id]);
-  const { datos: predio, cargando, error, recargar } = useConsulta(consultar);
+  const { datos: predio, cargando, error, recargar } = useConsulta(consultar, { vivo: false });
   if (id === null) return <NoDisponible mensaje="Identificador no válido." alVolver={() => router.replace("/remoto/predios")} />;
   return (
     <Pantalla>

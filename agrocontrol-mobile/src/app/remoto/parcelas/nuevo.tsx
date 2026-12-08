@@ -9,7 +9,7 @@ import { leerId } from "../../../utils/rutas";
 export default function NuevaParcelaRemota() {
   const router = useRouter();
   const predioInicial = leerId(useLocalSearchParams<{ predioId?: string }>().predioId);
-  const { datos: predios, cargando, error, recargar } = useConsulta(prediosApi.listar);
+  const { datos: predios, cargando, error, recargar } = useConsulta(prediosApi.listar, { vivo: false });
   return (
     <Pantalla>
       <EstadoConsulta cargando={cargando && !predios} error={error} alReintentar={recargar} />

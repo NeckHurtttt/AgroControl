@@ -3,23 +3,28 @@ import { useFocusEffect } from "expo-router";
 import { mensajeDe } from "../infra/http/errores";
 import { registrarError } from "../infra/log/registro";
 
+// Consulta al entrar a la pantalla y, mientras siga a la vista, cada pocos segundos sin mostrar "cargando"
+// (así lo que sube otro celular aparece solo). Los formularios pasan { vivo: false } para no pisar lo que se escribe.
 // Consulta al entrar a la pantalla. Cada pedido lleva un número: si llega una respuesta vieja, se ignora.
 // `consulta` debe venir de useCallback para no repetirse en cada render.
-export function useConsulta<T>(consulta: () => Promise<T>) {
+export const REFRESCO_MS = 5000;
+
+export function useConsulta<T>(consulta: () => Promise<T>, { vivo = true }: { vivo?: boolean } = {}) {
   const [datos, setDatos] = useState<T | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const turno = useRef(0);
 
-  const recargar = useCallback(async () => {
+  const recargar = useCallback(async (silencioso = false) => {
     const mio = ++turno.current;
-    setCargando(true);
+    if (!silencioso) setCargando(true);
     try {
       const nuevos = await consulta();
       if (mio !== turno.current) return;
       setDatos(nuevos);
       setError(null);
     } catch (e) {
+      if (silencioso) return; // sin señal un momento: se queda lo último que se vio
       registrarError("consulta", e);
       if (mio === turno.current) setError(mensajeDe(e));
     } finally {
@@ -30,11 +35,14 @@ export function useConsulta<T>(consulta: () => Promise<T>) {
   useFocusEffect(
     useCallback(() => {
       void recargar();
+      const reloj = vivo ? setInterval(() => void recargar(true), REFRESCO_MS) : undefined;
       return () => {
+        if (reloj) clearInterval(reloj);
         turno.current++; // al salir de la pantalla, lo que llegue después ya no interesa
       };
-    }, [recargar]),
+    }, [recargar, vivo]),
   );
 
-  return { datos, cargando, error, recargar };
+  const recargarVisible = useCallback(() => recargar(), [recargar]);
+  return { datos, cargando, error, recargar: recargarVisible };
 }

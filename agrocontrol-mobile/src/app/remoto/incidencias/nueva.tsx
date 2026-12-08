@@ -26,7 +26,7 @@ export default function NuevaIncidencia() {
   const [punto, setPunto] = useState(params.lat && params.lng && Number.isFinite(Number(params.lat)) && Number.isFinite(Number(params.lng))
     ? { lat: Number(params.lat), lng: Number(params.lng), precision: null as number | null } : null);
   const [buscandoGps, setBuscandoGps] = useState(params.aqui === "1");
-  const { datos: parcelas, cargando, error, recargar } = useConsulta(consultar);
+  const { datos: parcelas, cargando, error, recargar } = useConsulta(consultar, { vivo: false });
   const [parcelaId, setParcelaId] = useState<number | null>(params.parcelaId ? Number(params.parcelaId) : null);
   const [tipo, setTipo] = useState<TipoIncidencia>("PLAGA");
   const [descripcion, setDescripcion] = useState("");

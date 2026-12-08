@@ -15,7 +15,7 @@ export default function EditarParcelaRemota() {
     const [parcela, predios] = await Promise.all([parcelasApi.obtener(id), prediosApi.listar()]);
     return { parcela, predios };
   }, [id]);
-  const { datos, cargando, error, recargar } = useConsulta(consultar);
+  const { datos, cargando, error, recargar } = useConsulta(consultar, { vivo: false });
   if (id === null) return <NoDisponible mensaje="Identificador no válido." alVolver={() => router.replace("/remoto/parcelas")} />;
   return (
     <Pantalla>

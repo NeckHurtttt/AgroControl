@@ -42,7 +42,7 @@ export default function MapaPantalla() {
   const { yo } = useLocalSearchParams<{ yo?: string }>(); // atajo de la rueda: "Ir a donde estoy"
   const { sesion } = useAuth();
   const conectado = useConexion();
-  const consulta = useConsulta(consultar);
+  const consulta = useConsulta(consultar, { vivo: false });
   const { cargando, error, recargar } = consulta;
   const datos = consulta.datos?.mapa ?? null;
   // Sin señal (o mirando el mapa guardado) solo se mira: reportar y delinear necesitan el servidor
