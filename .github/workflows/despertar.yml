@@ -1,0 +1,19 @@
+name: Mantener despierto el servidor
+
+# Render gratis apaga el backend tras 15 min sin uso y tarda ~50 s en volver.
+# Este ping cada 10 min lo mantiene listo para la demo. GitHub solo ejecuta
+# los "schedule" desde la rama por defecto (main) y puede atrasarse unos minutos.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping al backend
+        run: |
+          curl -fsS -m 120 -o /dev/null -w "HTTP %{http_code} en %{time_total}s\n" \
+            https://agrocontrol-3thx.onrender.com/actuator/health
