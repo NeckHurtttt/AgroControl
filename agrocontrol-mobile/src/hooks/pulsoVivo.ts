@@ -3,14 +3,26 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 // Estado compartido del refresco automático: cuándo respondió el servidor por última vez y cuándo trajo
 // algo distinto de lo que ya se veía (lo subió otro celular o la web). Lo alimenta useConsulta y lo
 // muestran el indicador "En vivo" de la cabecera y la franja de novedades.
-type Pulso = { ultima: number | null; novedad: number | null };
+// mensaje: quién hizo el cambio, cuando lo dice el servidor (novedades en vivo); null = aviso genérico.
+type Pulso = { ultima: number | null; novedad: number | null; mensaje: string | null };
 
-let pulso: Pulso = { ultima: null, novedad: null };
+export const NOVEDAD_MS = 4000;
+const VACIO: Pulso = { ultima: null, novedad: null, mensaje: null };
+let pulso: Pulso = VACIO;
 const oyentes = new Set<() => void>();
+const avisar = () => oyentes.forEach((o) => o());
 
+// Lo llama useConsulta. Un cambio detectado por comparación no tapa un aviso con nombre que sigue a la vista.
 export function marcarPulso(huboCambio: boolean, ahora = Date.now()) {
-  pulso = { ultima: ahora, novedad: huboCambio ? ahora : pulso.novedad };
-  oyentes.forEach((o) => o());
+  const conNombreVigente = pulso.mensaje !== null && pulso.novedad !== null && ahora - pulso.novedad < NOVEDAD_MS;
+  pulso = huboCambio && !conNombreVigente ? { ultima: ahora, novedad: ahora, mensaje: null } : { ...pulso, ultima: ahora };
+  avisar();
+}
+
+// Lo llama el canal de novedades: "Tito agregó un predio".
+export function marcarNovedadCon(mensaje: string, ahora = Date.now()) {
+  pulso = { ultima: ahora, novedad: ahora, mensaje };
+  avisar();
 }
 
 export function leerPulso(): Pulso {
@@ -18,13 +30,25 @@ export function leerPulso(): Pulso {
 }
 
 export function reiniciarPulso() {
-  pulso = { ultima: null, novedad: null };
-  oyentes.forEach((o) => o());
+  pulso = VACIO;
+  avisar();
 }
 
 function suscribir(oyente: () => void) {
   oyentes.add(oyente);
   return () => oyentes.delete(oyente);
+}
+
+// Señal "algo cambió en el servidor": las pantallas en vivo vuelven a consultar al instante, sin esperar los 5 s.
+const alRefrescar = new Set<() => void>();
+export function pedirRefresco() {
+  alRefrescar.forEach((f) => f());
+}
+export function escucharRefresco(f: () => void) {
+  alRefrescar.add(f);
+  return () => {
+    alRefrescar.delete(f);
+  };
 }
 
 export function usePulso(): Pulso {

@@ -8,6 +8,7 @@ import { borrarDatosLocales } from "../offline/cache";
 import { borrarMapa } from "../offline/mapaGuardado";
 import { estaVencido, msHastaVencer } from "../security/jwt";
 import { sesionStorage, type Sesion } from "../security/sesionStorage";
+import { olvidarNovedades } from "../hooks/novedades";
 import { reiniciarPulso } from "../hooks/pulsoVivo";
 
 type LoginDto = Omit<Sesion, "url"> & { debeCambiarPassword: boolean };
@@ -99,6 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await borrarDatosLocales();
     borrarMapa();
     reiniciarPulso();
+    olvidarNovedades();
   };
 
   return (

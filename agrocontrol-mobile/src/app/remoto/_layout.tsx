@@ -2,6 +2,7 @@ import { Redirect, Stack } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 import { AvisoRed } from "../../components/AvisoRed";
 import { IndicadorEnVivo, NovedadEnVivo } from "../../components/EnVivo";
+import { useCanalNovedades } from "../../hooks/novedades";
 import { RuedaNavegacion } from "../../components/navegacion/RuedaNavegacion";
 import { useAuth } from "../../state/AuthContext";
 import { FUENTE, PALETTE } from "../../theme/palette";
@@ -10,6 +11,7 @@ import { FUENTE, PALETTE } from "../../theme/palette";
 // Es protección VISUAL: la real la hace Spring Security en cada endpoint.
 export default function RemotoLayout() {
   const { sesion, cargando } = useAuth();
+  useCanalNovedades(sesion?.usuarioId ?? null);
   if (cargando) return <ActivityIndicator style={{ flex: 1 }} color={PALETTE.acento} />;
   if (!sesion) return <Redirect href="/login" />;
   return (

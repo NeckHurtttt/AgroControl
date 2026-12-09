@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { mensajeDe } from "../infra/http/errores";
 import { registrarError } from "../infra/log/registro";
-import { marcarPulso } from "./pulsoVivo";
+import { escucharRefresco, marcarPulso } from "./pulsoVivo";
 
 // Consulta al entrar a la pantalla y, mientras siga a la vista, cada pocos segundos sin mostrar "cargando"
 // (así lo que sube otro celular aparece solo). Los formularios pasan { vivo: false } para no pisar lo que se escribe.
@@ -42,8 +42,10 @@ export function useConsulta<T>(consulta: () => Promise<T>, { vivo = true }: { vi
     useCallback(() => {
       void recargar();
       const reloj = vivo ? setInterval(() => void recargar(true), REFRESCO_MS) : undefined;
+      const dejar = vivo ? escucharRefresco(() => void recargar(true)) : undefined;
       return () => {
         if (reloj) clearInterval(reloj);
+        dejar?.();
         turno.current++; // al salir de la pantalla, lo que llegue después ya no interesa
       };
     }, [recargar, vivo]),

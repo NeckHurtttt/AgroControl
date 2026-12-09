@@ -33,3 +33,6 @@ export function mensajeDe(error: unknown): string {
   if (error instanceof ApiError) return error.status ? `HTTP ${error.status}: ${error.message}` : error.message;
   return error instanceof Error ? error.message : "Error inesperado";
 }
+
+// 409 al editar: otro usuario guardó una versión más nueva mientras este formulario estaba abierto.
+export const esConflicto = (error: unknown): boolean => error instanceof ApiError && error.status === 409;

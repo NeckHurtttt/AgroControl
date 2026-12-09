@@ -1,5 +1,6 @@
 import { MapPinned } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useResaltado } from "../hooks/novedades";
 import type { Predio } from "../models/agro";
 import { FUENTE, PALETTE } from "../theme/palette";
 import { Insignia, estilos } from "./ui";
@@ -13,12 +14,13 @@ type Props = {
 
 // El hijo avisa con alSeleccionar; la pantalla decide a dónde navegar.
 export function PredioCard({ predio, cantidadParcelas, nota, alSeleccionar }: Props) {
+  const nuevo = useResaltado("PREDIO", predio.id); // lo acaba de crear o cambiar otro usuario
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Ver parcelas de ${predio.nombre}`}
       onPress={() => alSeleccionar(predio.id)}
-      style={({ pressed }) => [estilos.tarjeta, pressed && estilos.hundido]}
+      style={({ pressed }) => [estilos.tarjeta, nuevo && estilos.resaltada, pressed && estilos.hundido]}
     >
       <View style={estilos.renglon}>
         <Insignia icono={MapPinned} color={predio.activo ? PALETTE.acento : PALETTE.textoSuave} />
@@ -32,6 +34,7 @@ export function PredioCard({ predio, cantidadParcelas, nota, alSeleccionar }: Pr
           </Text>
         </View>
       </View>
+      {nuevo && <Text style={styles.marca}>Recién actualizado por otro usuario</Text>}
       {nota && <Text style={styles.marca}>{nota}</Text>}
     </Pressable>
   );

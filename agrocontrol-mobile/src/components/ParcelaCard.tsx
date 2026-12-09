@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useResaltado } from "../hooks/novedades";
 import type { Campana, Cultivo, Parcela } from "../models/agro";
 import { FUENTE, PALETTE } from "../theme/palette";
 import { visualParcela } from "../theme/estados";
@@ -16,13 +17,14 @@ type Props = {
 
 export function ParcelaCard({ parcela, nombrePredio, campana, cultivo, alSeleccionar }: Props) {
   const visual = visualParcela(parcela.estado);
+  const nuevo = useResaltado("PARCELA", parcela.id);
   return (
     <Pressable
       accessibilityRole={alSeleccionar ? "button" : undefined}
       accessibilityLabel={`Parcela ${parcela.codigo}, ${parcela.areaHa} hectáreas, predio ${nombrePredio}, ${visual.texto}`}
       disabled={!alSeleccionar}
       onPress={() => alSeleccionar?.(parcela.id)}
-      style={({ pressed }) => [estilos.tarjeta, styles.borde, { borderLeftColor: visual.color }, pressed && estilos.hundido]}
+      style={({ pressed }) => [estilos.tarjeta, styles.borde, { borderLeftColor: visual.color }, nuevo && estilos.resaltada, nuevo && { borderLeftColor: visual.color, borderLeftWidth: 6 }, pressed && estilos.hundido]}
     >
       <View style={styles.cabecera}>
         <Text style={styles.codigo}>

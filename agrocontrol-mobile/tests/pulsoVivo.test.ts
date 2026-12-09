@@ -6,19 +6,19 @@ describe("pulso en vivo", () => {
 
   it("registra la última respuesta sin marcar novedad", () => {
     marcarPulso(false, 1000);
-    expect(leerPulso()).toEqual({ ultima: 1000, novedad: null });
+    expect(leerPulso()).toEqual({ ultima: 1000, novedad: null, mensaje: null });
   });
 
   it("marca novedad cuando el refresco trae algo distinto y la conserva después", () => {
     marcarPulso(true, 2000);
     marcarPulso(false, 7000);
-    expect(leerPulso()).toEqual({ ultima: 7000, novedad: 2000 });
+    expect(leerPulso()).toEqual({ ultima: 7000, novedad: 2000, mensaje: null });
   });
 
   it("al cerrar sesión se olvida todo", () => {
     marcarPulso(true, 2000);
     reiniciarPulso();
-    expect(leerPulso()).toEqual({ ultima: null, novedad: null });
+    expect(leerPulso()).toEqual({ ultima: null, novedad: null, mensaje: null });
   });
 
   it("escribe el tiempo transcurrido", () => {

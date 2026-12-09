@@ -276,6 +276,8 @@ export const estilos = StyleSheet.create({
   tarjetaTitulo: { fontFamily: FUENTE.titulo, fontSize: 17, color: PALETTE.texto, marginTop: 4 },
   tarjetaDetalle: { fontFamily: FUENTE.texto, fontSize: 14, color: PALETTE.textoSuave },
   hundido: { opacity: 0.85, transform: [{ scale: 0.98 }] },
+  // Tarjeta que acaba de cambiar otro usuario (novedades en vivo)
+  resaltada: { backgroundColor: PALETTE.acentoSuave, borderWidth: 2, borderColor: PALETTE.acento },
   datoValor: { flexShrink: 1, textAlign: "right", fontFamily: FUENTE.fuerte, fontSize: 16, color: PALETTE.texto },
   campoActivo: { borderColor: PALETTE.acento, borderWidth: 2 },
   campoTexto: { flex: 1, paddingVertical: 12, fontFamily: FUENTE.texto, fontSize: 16, color: PALETTE.texto },
