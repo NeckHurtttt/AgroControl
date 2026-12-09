@@ -1,6 +1,7 @@
 import { Redirect, Stack } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 import { AvisoRed } from "../../components/AvisoRed";
+import { IndicadorEnVivo, NovedadEnVivo } from "../../components/EnVivo";
 import { RuedaNavegacion } from "../../components/navegacion/RuedaNavegacion";
 import { useAuth } from "../../state/AuthContext";
 import { FUENTE, PALETTE } from "../../theme/palette";
@@ -21,6 +22,7 @@ export default function RemotoLayout() {
         headerTintColor: PALETTE.superficie,
         headerTitleStyle: { fontFamily: FUENTE.titulo },
         contentStyle: { backgroundColor: PALETTE.fondo },
+        headerRight: () => <IndicadorEnVivo />,
       }}
     >
       <Stack.Screen name="index" options={{ title: "AgroControl" }} />
@@ -51,6 +53,7 @@ export default function RemotoLayout() {
     </Stack>
     <RuedaNavegacion />
     </View>
+    <NovedadEnVivo />
     <AvisoRed />
     </View>
   );
